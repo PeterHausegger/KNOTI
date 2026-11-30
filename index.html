@@ -1606,7 +1606,7 @@
     <div><i style="border-color:#8e44ad"></i>Knoten-Beschriftung (lila)</div>
     <div><i style="border-color:#00a3a3"></i>Zusatzinfo (türkis)</div>
   </div>
-  <div class="copyright">© 2026 Peter Hausegger · KNOTI <span id="versionTxt"></span><br>
+  <div class="copyright">© 2026 Peter Hausegger · KNOTI <span id="versionTxt"></span><br><span id="zaehlerTxt" style="display:none"></span>
     <span class="kontaktTxt">Lizenz:</span> <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>
   · <a class="kontaktTxt" href="galerie.html">Beispiele ansehen</a><br>
     <span class="kontaktTxt">Kontakt und Feedback:</span> <a id="kontaktLink" href="#">peter.hausegger [at] kph-es.at</a></div>
@@ -1748,7 +1748,7 @@ function toggleHelp(btn){
 // Programmversion. Sie steht in der Fusszeile, auf jedem Export und in der
 // Einstellungsdatei - bei einer Rueckmeldung ist damit sofort klar, welche
 // Fassung gemeint ist.
-const KNOTI_VERSION='343';
+const KNOTI_VERSION='344';
 let PX_PER_MM=4;
 let BODY_PX=4;      // eigener Zoom fuer die 3D-Koerperzeichnung
 const state={};
@@ -12712,6 +12712,50 @@ if(typeof updateLockOpt==='function') updateLockOpt();
 updateTypeColor();
 updateZoomVis();
 render();
+</script>
+<script>
+/* Besuchszaehler (seit v344). Speichert in der Supabase-Datenbank der
+   Galerie nur Datum und zwei Zahlen: keine IP, keine Cookies, keine Kennung.
+   Zaehlt nur auf knoti.at bzw. im Web, nicht offline (file://) oder lokal.
+   https://knoti.at/?zaehler      -> Betreiber-Browser: Anzeige an, eigene Besuche nicht zaehlen
+   https://knoti.at/?zaehler=aus  -> wieder normal */
+(function(){
+  const URL_DB='https://kqdijnjmtrjuawopuvda.supabase.co/rest/v1/rpc/';
+  const KEY='sb_publishable_R5j9MVCL58s0qQf-DoeaUw_7bWcNn2S';
+  const SEITE='werkzeug';
+  const kopf={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+  const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
+  const ss=(k,v)=>{ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } };
+  if(!/^https?:$/.test(location.protocol)) return;
+  if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  // Betreiber-Schalter ueber ?zaehler, danach aus der Adresse entfernen
+  try{
+    const p=new URLSearchParams(location.search);
+    if(p.has('zaehler')){
+      if(p.get('zaehler')==='aus') ls('knoti_betreiber',null); else ls('knoti_betreiber','1');
+      p.delete('zaehler');
+      const q=p.toString();
+      history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
+    }
+  }catch(e){}
+  const betreiber=ls('knoti_betreiber')==='1';
+  const rpc=(f,body)=>fetch(URL_DB+f,{method:'POST',headers:kopf,body:JSON.stringify(body),keepalive:true});
+  if(!betreiber && !ss('knoti_gezaehlt')){
+    const heute=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'});
+    const neu=ls('knoti_tag')!==heute;
+    rpc('knoti_besuch',{seite:SEITE,neu_heute:neu}).then(r=>{
+      if(r.ok){ ss('knoti_gezaehlt','1'); ls('knoti_tag',heute); }
+    }).catch(()=>{});
+  }
+  if(betreiber){
+    rpc('knoti_zaehler_stand',{seite:SEITE}).then(r=>r.ok?r.json():null).then(d=>{
+      const el=document.getElementById('zaehlerTxt'); if(!el||!d) return;
+      el.textContent='Besuche: heute '+d.heute_besuche+' ('+d.heute_besucher+' Browser) · Monat '+d.monat_besuche+' · gesamt '+d.gesamt_besuche;
+      el.title='Nur in deinem Browser sichtbar. Deine eigenen Besuche werden nicht gezählt. Ausschalten: ?zaehler=aus';
+      el.style.display='block'; el.style.color='#00a3a3';
+    }).catch(()=>{});
+  }
+})();
 </script>
 </body>
 </html>
