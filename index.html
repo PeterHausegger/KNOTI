@@ -94,6 +94,8 @@
   /* Aktiver Umschalter: kraeftiger Rahmen statt Vollfuellung, damit der
      farbige Verbindertyp-Knopf der einzige gefuellte Block bleibt. */
   body.ohneStreben #grpStab{display:none !important;}
+  body.gapAus #grpGap{display:none !important;}
+  body:not(.mitInnenR) #grpInnenR{display:none !important;}
   body.ohneHakenRichtung #hakenRichtungSeg,
   body.ohneHakenRichtung #hakenRichtungLab{display:none !important;}
   body:not(.istKegel) .nurKegel{display:none !important;}
@@ -217,6 +219,14 @@
   .subsect .chev{margin-left:auto; font-size:10px; transition:transform .15s;}
   .subsect.closed .chev{transform:rotate(-90deg);}
   .subbox.zu{display:none;}
+  /* Aufgeklappte Untergruppe als eigener, leicht hinterlegter Block mit
+     Randstrich (seit v345): man sieht, was dazugehoert und wo sie endet. */
+  .subbox{background:rgba(26,43,34,0.04); border-left:3px solid rgba(26,43,34,0.16);
+    border-radius:0 8px 8px 0; padding:10px 10px 2px 11px; margin:2px 0 14px;}
+  .subbox .grp{margin-bottom:13px;}
+  .subbox .subbox{background:rgba(26,43,34,0.035); margin-left:-2px;}
+  .subsect:not(.closed){color:var(--ink);}
+  .mehrBox{margin-bottom:6px;}
   /* Dezente Fusszeile, wie in anderen Programmen unten in der Leiste. */
   .copyright{margin:22px 0 4px; padding-top:12px; border-top:1px solid var(--grid);
     font-size:11px; color:var(--muted); opacity:0.85; line-height:1.6;}
@@ -795,6 +805,7 @@
     <label>Armlänge <span><input class="numfield" type="number" id="nLen" min="5" max="500" step="0.1" value="26"><span class="unit">mm</span></span></label>
     <input type="range" id="len" min="10" max="240" value="26" step="0.1">
   </div>
+  <div id="armLenInfo" style="display:none;font-size:11px;color:var(--muted);margin:-4px 0 10px;line-height:1.45;"></div>
   <div class="grp" id="grpWid">
     <label>Armbreite <span><input class="numfield" type="number" id="nWid" min="1" max="200" step="0.1" value="6"><span class="unit">mm</span></span></label>
     <input type="range" id="wid" min="3" max="90" value="6" step="0.1">
@@ -809,6 +820,20 @@
       Der Knopf setzt den Wert so, dass sich die Streben gerade berühren, ohne
       dass die Knicklinien sich kreuzen.
     </div>
+  </div>
+  <!-- Innenradius (seit v350): nur Stern + Randfalz gekruemmt. Ersetzt dort
+       "Abstand Knicklinie". -->
+  <div class="grp" id="grpInnenR">
+    <label>Innenradius (blau) <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nInnenR" min="1" max="80" step="0.5" value="8"><span class="unit">mm</span><span class="help-btn" onclick="toggleHelp(this)">?</span></span></label>
+    <input type="range" id="innenR" min="1" max="60" value="8" step="0.5">
+    <div class="help-text" data-i18n="help_innenr">
+      Radius der blauen Faltlinie in den Innenecken zwischen zwei Armen. Die
+      geraden Arme beginnen dort, wo die Rundung endet; mit größerem Radius
+      rücken sie deshalb nach außen. Beim Randfalz "parallel" muss der Radius
+      größer sein als die Randfalz-Breite, sonst kann der Streifen der Rundung
+      nicht folgen. Er wird dann automatisch angehoben.
+    </div>
+    <div id="innenRHinweis" style="display:none;font-size:11px;color:#b8541b;margin-top:6px;line-height:1.45;"></div>
   </div>
   <div class="grp" id="grpFil">
     <label>Eckenabrundung <span><input class="numfield" type="number" id="nFil" min="0" max="40" step="0.1" value="2"><span class="unit">mm</span></span></label>
@@ -854,7 +879,7 @@
       </div>
     </div>
     <div id="randfalzArtWrap">
-      <label style="margin-top:9px;">Randfalz <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
+      <label style="margin-top:9px;">Randfalz-Form <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
       <div class="seg" id="randfalzSeg">
         <button data-v="aus" class="on">aus</button>
         <button data-v="parallel">parallel</button>
@@ -1328,8 +1353,8 @@
         <button data-v="pfeil" class="on">Pfeil</button>
         <button data-v="trapez">Trapez</button>
       </div>
-      <label style="margin-top:9px;">Zapfenlänge <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenL" min="2" max="30" step="0.5" value="7"><span class="unit">mm</span></span></label>
-      <input type="range" id="zapfenL" min="2" max="30" value="7" step="0.5">
+      <label style="margin-top:9px;">Zapfenlänge <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenL" min="2" max="30" step="0.5" value="5"><span class="unit">mm</span></span></label>
+      <input type="range" id="zapfenL" min="2" max="30" value="5" step="0.5">
       <label style="margin-top:9px;">Widerhaken-Winkel <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenW" min="0" max="35" step="1" value="0"><span class="unit">°</span></span></label>
       <input type="range" id="zapfenW" min="0" max="35" value="0" step="1">
       <label style="margin-top:9px;">Zapfenbreite <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenB" min="1" max="40" step="0.5" value="4"><span class="unit">mm</span></span></label>
@@ -1748,7 +1773,7 @@ function toggleHelp(btn){
 // Programmversion. Sie steht in der Fusszeile, auf jedem Export und in der
 // Einstellungsdatei - bei einer Rueckmeldung ist damit sofort klar, welche
 // Fassung gemeint ist.
-const KNOTI_VERSION='344';
+const KNOTI_VERSION='350';
 let PX_PER_MM=4;
 let BODY_PX=4;      // eigener Zoom fuer die 3D-Koerperzeichnung
 const state={};
@@ -3684,7 +3709,9 @@ function sternRandfalz(ring, ang, rEnd, rf, rRound){
       // Streifen beider Arme aufeinander. Dort braucht es eine Faltlinie auf
       // der Winkelhalbierenden - von der Innenecke bis zur Spitze der
       // Schnittkante -, sonst laesst sich der Streifen nicht umlegen.
-      if(rf.art==='parallel'){
+      // Seit v350 laeuft der Streifen bei genuegend Innenradius als echtes
+      // Band um die Rundung - dann gibt es keine Spitze und keine Faltlinie.
+      if(rf.art==='parallel' && innenRadius() <= rf.w + 0.2){
         const iA=li[0].arm, iB=li[li.length-1].arm;
         if(iA!==iB){
           let bx=achsen[iA].u[0]+achsen[iB].u[0], by=achsen[iA].u[1]+achsen[iB].u[1]; const bl=Math.hypot(bx,by);
@@ -3882,9 +3909,17 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
   };
   let path=`M ${P(RarmFor(0), firstA - oL - edgeL(firstA))}`;
   const randFalzK=[];          // Randfalz-Linien (seit v337)
+  // Materialstaerke an der Naht (seit v345): Bei "+ Falz" liegt die Lage am
+  // Nahtende (letzter Arm im Zuschnitt) beim Zusammenrollen auf der anderen
+  // und auf dem umgelegten Falz. Dadurch rutscht sie um eine Materialstaerke
+  // nach aussen. Ihr Armende wird deshalb um genau diese Staerke laenger und
+  // die Nahtzinken ruecken um dasselbe Mass nach aussen - so schliessen beide
+  // Kanten buendig und die Zinken treffen die Schlitze. Die Schlitze bleiben.
+  const lastK = armAngs.length-1;
+  const nahtDT = (weldFold && weldW>0 && armAngs.length>1 && typeof matThick==='function') ? matThick() : 0;
   for(let k=0;k<armAngs.length;k++){
     const a=armAngs[k];
-    const Rk=RarmFor(k);
+    const Rk=RarmFor(k) + (k===lastK ? nahtDT : 0);
     const aL_extra = (k===0)? oL : 0;      // Ueberlappung links nur am ersten Arm
     const aR_extra = (k===armAngs.length-1)? oR : 0; // rechts nur am letzten
     const aR=a+edgeR(a)+aR_extra;
@@ -4011,6 +4046,8 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
         const rc = 2*rMitte - (Rk+Rn)/2;         // Stuetzpunkt der Kurve
         path+=` Q ${P(Math.max(rGreen+0.5, rc), mid)} ${P(Rn,aNextL)}`;
       }
+      // Kleiner Absatz am Beginn des verlaengerten letzten Arms (seit v345).
+      if(k+1===lastK && nahtDT>0) path+=` L ${P(Rn+nahtDT,aNextL)}`;
     }
   }
   const aEnd=lastA + edgeR(lastA) + oR;
@@ -4088,11 +4125,14 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       const r1 = rMitte + breite/2, r2 = rMitte - breite/2;
       // Widerhaken: die Flanken springen am Zapfengrund seitlich vor.
       const wh=breite*Math.tan(nahtHakenGrad()*Math.PI/180)*0.5;
-      path += ` L ${P(r1,aEnd)}`;
-      if(wh>0.05) path += ` L ${P(r1+wh, aEnd+dAng*0.35)}`;
-      path += ` L ${P(r1, aEnd+dAng)} L ${P(r2, aEnd+dAng)}`;
-      if(wh>0.05) path += ` L ${P(r2-wh, aEnd+dAng*0.35)}`;
-      path += ` L ${P(r2,aEnd)}`;
+      // Zinken um die Materialstaerke nach aussen (seit v345, nur "+ Falz"),
+      // der Schlitz darunter bleibt an seinem Platz.
+      const z1=r1+nahtDT, z2=r2+nahtDT;
+      path += ` L ${P(z1,aEnd)}`;
+      if(wh>0.05) path += ` L ${P(z1+wh, aEnd+dAng*0.35)}`;
+      path += ` L ${P(z1, aEnd+dAng)} L ${P(z2, aEnd+dAng)}`;
+      if(wh>0.05) path += ` L ${P(z2-wh, aEnd+dAng*0.35)}`;
+      path += ` L ${P(z2,aEnd)}`;
       const halbA = (t/2+0.08)/Math.max(rMitte,1)*180/Math.PI;
       lockSlots += `<path d="M ${P(r1,sAng-halbA)} L ${P(r1,sAng+halbA)}`
                 +  ` L ${P(r2,sAng+halbA)} L ${P(r2,sAng-halbA)} Z"/>`;
@@ -4127,7 +4167,7 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
     const fase=Math.min(lasche*0.5, 3);          // 45-Grad-Schnitt an den Ecken
     const pt=(r,dx,dy)=>{ const p=pol(r,aEnd);
       return f2(p[0]+dx)+' '+f2(p[1]+dy); };
-    const Ra=RarmFor(armAngs.length-1);
+    const Ra=RarmFor(armAngs.length-1) + nahtDT;
     // Versatz je Ecke einzeln begrenzen: die innere Ecke wird an der Kante des
     // gegenueberliegenden Arms gekappt, die aeussere bleibt in voller Breite.
     // Aus dem Rechteck wird dabei ein Trapez - nur so weit, wie noetig.
@@ -4237,8 +4277,13 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
     }
     return RarmFor(bi);
   };
+  // Lage am Nahtende (letzter Arm und seine Wiederholungen in der
+  // Ueberlappung): bei "+ Falz" um die Materialstaerke nach aussen, genau wie
+  // ihr Armende und die Nahtzinken (seit v345).
+  const lageDT=(a)=> (nahtDT>0 && a>=lastA-0.01) ? nahtDT : 0;
   if(loecherAn()){
     holePos.forEach(a=>{
+      const dL=lageDT(a);
       const Ra=RforAng(a);
       // Bohrungen gleichmaessig ueber die Auflage DIESES Arms.
       const nH0=(cg&&cg.holesPer)||radii.length||2;
@@ -4247,7 +4292,7 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       for(let k=0;k<nH0;k++){
         const rad = (eigen && isFinite(eigen[k])) ? (rin+eigen[k])
                                                  : (Ra - (Ra-rGreen)*(k+1)/(nH0+1));
-        if(rad>rGreen+0.3 && rad<Ra-0.3){ const p=pol(rad,a);
+        if(rad>rGreen+0.3 && rad<Ra-0.3){ const p=pol(rad+dL,a);
           holes+=`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="${r.toFixed(2)}"/>`; }
       }
     });
@@ -4263,6 +4308,8 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       const zone=Ra-rGreen;
       const slH=hakenLaengeEff(zone);
       const vsk=hakenVersatz(slH)*sRk;
+      // Hakenschlitze bleiben auch bei "+ Falz" an ihrem Platz (nur Loecher,
+      // Zinken und Armende ruecken nach aussen).
       const stellen=hakenVerteilung(zone, nH).map(d=>rGreen + d + vsk);
       stellen.forEach(rad=>{
       const rA=Math.min(rad+slH/2, Ra-0.6), rI=Math.max(rad-slH/2, rGreen+0.6);
@@ -4287,7 +4334,7 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
   // noch durch diese hindurch. Sonst endet die blaue Linie am Sektorrand und
   // der Ueberlappungsstreifen bleibt ohne Knicklinie, obwohl er mitgefaltet
   // wird.
-  const RaRechts=RarmFor(armAngs.length-1), RaLinks=RarmFor(0);
+  const RaRechts=RarmFor(armAngs.length-1)+nahtDT, RaLinks=RarmFor(0);
   // Die Knicklinie laeuft als KREIS weiter, auch ueber die Laschen hinweg.
   // Frueher wurde sie dort tangential geradeaus gezogen, also parallel zum
   // Streifen - dann liess sich der Ring nicht mehr einrollen. Der Kreis endet
@@ -4462,6 +4509,19 @@ function buildConeSVG(cg, forExport){
   return `<svg id="coneSvg" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" ${sizeAttr}>${coneSectorGroup(cg, R, 0, '', forExport, false)}</svg>`;
 }
 
+// Innenradius der blauen Faltlinie bei Stern + Randfalz gekruemmt (seit v350).
+// Beim Randfalz "parallel" mindestens Falzbreite + 1 mm, sonst laeuft der
+// Streifen in der Innenecke spitz zusammen statt parallel weiter.
+function innenRadiusRoh(){
+  const v=(typeof sync==='function' && $('innenR')) ? sync('innenR','nInnenR',lastSrc) : 8;
+  return (isNaN(v)||v<=0) ? 8 : v;
+}
+function innenRadius(){
+  let r=innenRadiusRoh();
+  const rf=(typeof randfalzStern==='function') ? randfalzStern() : null;
+  if(rf && rf.art==='parallel') r=Math.max(r, rf.w+1);
+  return r;
+}
 function computeREnd(ang){
   const sorted=[...ang].sort((a,b)=>a-b);
   let minStep=360;
@@ -4478,6 +4538,13 @@ function computeREnd(ang){
   // unabhaengig vom Regler "Abstand Knicklinie" - auch je Knoten im Koerper.
   if(minStep<180-0.01 && typeof sternRandfalzArt==='function' && sternRandfalzArt()==='gefaltet')
     return (state.wid/2)/Math.tan(half);
+  // Gekruemmt (seit v350): die geraden Arme beginnen dort, wo die Rundung mit
+  // dem Innenradius endet. Tangentenpunkt eines Kreises mit Radius R zwischen
+  // zwei Armkanten (Abstand hw von der Achse, halber Zwischenwinkel half):
+  // (hw+R)/tan(half), gemessen entlang der Armachse. 0,3 mm Zugabe, weil die
+  // Rundung sonst an der Knicklinie gekappt wird.
+  if(minStep<180-0.01 && typeof sternRandfalzArt==='function' && sternRandfalzArt()==='kurve')
+    return (state.wid/2 + innenRadius())/Math.tan(half) + 0.3;
   // Der Regler "Abstand Streben" gibt den Spalt zwischen benachbarten Armen an.
   // Abstand 0  -> rEnd 0 -> die blauen Knicklinien treffen sich im Mittelpunkt.
   // Groesserer Abstand schiebt die Knicklinien nach aussen, die Arme ruecken
@@ -4841,6 +4908,10 @@ function armLenMin(){
     const g=L.filter(x=>isFinite(x) && x>0);
     if(g.length) return Math.min(...g);
   }
+  // Beim Stern gilt die Armlaenge des Sterns. Frueher griffen hier nach einem
+  // Wechsel vom Kegel noch dessen gemerkte Masse (seit v347 behoben).
+  if(typeof currentTypeKey==='function' && currentTypeKey()==='star')
+    return (typeof state!=='undefined' && state.len) ? state.len : 26;
   const c=(typeof window!=='undefined' && window.__bodyCone) ? window.__bodyCone : null;
   if(c && Array.isArray(c.armLens) && c.armLens.length){
     const g=c.armLens.filter(x=>isFinite(x) && x>0);
@@ -4876,7 +4947,12 @@ function zapfenAbstandEff(){
   const roh=zapfenAbstand();
   return Math.max(2, Math.min(roh, zapfenAbstandMax()));
 }
+// Standardlage des Schlitzes (seit v347): die halbe Armlaenge.
+function zapfenAbstandStandard(){
+  return Math.max(2, Math.round(armLenMin()/2*10)/10);
+}
 function zapfenAbstand(){
+  if(!window.__zapfenAManuell) return Math.min(zapfenAbstandStandard(), zapfenAbstandMax());
   const v=(typeof sync==='function' && $('zapfenA')) ? sync('zapfenA','nZapfenA',lastSrc) : 8;
   const roh=(isNaN(v)||v<=0) ? 8 : v;
   return Math.min(roh, zapfenAbstandMax());
@@ -4888,8 +4964,8 @@ function zapfenAbstandMax(){
   return zapfenAbstandIdeal();
 }
 function zapfenLaenge(){
-  const v=(typeof sync==='function' && $('zapfenL')) ? sync('zapfenL','nZapfenL',lastSrc) : 7;
-  return (isNaN(v)||v<=0) ? 7 : v;
+  const v=(typeof sync==='function' && $('zapfenL')) ? sync('zapfenL','nZapfenL',lastSrc) : 5;
+  return (isNaN(v)||v<=0) ? 5 : v;
 }
 // Widerhaken als Winkel: wie weit die Flanke seitlich aussteht, bezogen auf
 // die Zapfenlaenge. 0 Grad = gerader Zapfen ohne Haken.
@@ -5043,7 +5119,23 @@ function hakenGroesse(){
   return (isNaN(v)||v<=0) ? 4 : v;
 }
 // Laenge des Schlitzes quer zum Arm (= Breite der Zinke).
-function zinkeBreite(breite){ return Math.min(zapfenBreite(), Math.max(breite-2.0, 1.5)); }
+// Zapfenbreite (seit v347): Standard ist die HALBE ARMBREITE. Erst wenn der
+// Regler selbst bedient wurde, gilt sein Wert. Arm und Strebe rufen beide
+// zinkeBreite mit derselben Armbreite auf und passen so weiter zusammen.
+function zinkeBreite(breite){
+  const zb = window.__zapfenBManuell ? zapfenBreite() : Math.max(1, breite/2);
+  return Math.min(zb, Math.max(breite-2.0, 1.5));
+}
+// Armbreite des aktuellen Knotentyps (fuer die Anzeige der Zapfenbreite).
+function aktuelleArmBreite(){
+  const istKegel=(mode==='cone') || (mode==='body' && document.querySelector('#bodyAdapterSeg .on')
+    && document.querySelector('#bodyAdapterSeg .on').dataset.v==='cone');
+  if(istKegel){
+    const v = mode==='body' ? sync('bConeStabW','nBConeStabW',lastSrc) : sync('coneStabW','nConeStabW',lastSrc);
+    return (isFinite(v)&&v>0) ? v : 12;
+  }
+  return (typeof state!=='undefined' && state.wid>0) ? state.wid : 6;
+}
 // Pfeilkontur am Armende. 'across' quer, 'along' laengs, wie bei rot().
 function pfeilRing(a, rTip, breite, laenge, widerhaken){
   const b=zinkeBreite(breite)/2;
@@ -5082,7 +5174,7 @@ function buildConnector(ang, rEnd){
   // wurde dann GAR NICHT gerundet - auch die Armenden nicht, obwohl die
   // Eckenabrundung eingestellt war. Jetzt bleiben nur Innenecken nahe der
   // Mitte spitz, alles andere wird gerundet.
-  const noRound = state.gap<=0.01;
+  const noRound = state.gap<=0.01 && !(typeof sternGekruemmt==='function' && sternGekruemmt());
   const rRound = Math.min(state.fil, state.wid*0.5, 6);
   const rings=[];
   const kh=kerfHalf();
@@ -5112,7 +5204,7 @@ function buildConnector(ang, rEnd){
       // Gekruemmt: zuerst nur die Innenecken runden (mindestens 1 mm), dann
       // den Randfalz anlegen, zuletzt die Aussenecken runden - so bleibt das
       // Armende ueber den Streifen hinweg gerade.
-      r=roundCorners(ring, 0, {innerR: noRound?0:Math.max(1, state.fil), rFold:rEnd, spitzeMitte:noRound});
+      r=roundCorners(ring, 0, {innerR: noRound?0:innenRadius(), rFold:rEnd, spitzeMitte:noRound});
       const f=sternRandfalz(r, ang, rEnd, rfS, rRound);
       if(f){ r=f.ring.concat([f.ring[0]]); f.falz.forEach(L=>falzS.push(L)); }
       // Gerade Stuecke wieder zusammenfassen, damit die Aussenecken (Armenden,
@@ -7450,7 +7542,79 @@ function farbebenen(){
   document.querySelectorAll('#svgHost svg, svg#sheetSvg, svg#staebeSvg, svg#adapterSvg, svg#coneSvg')
     .forEach(svg=>{ try{ fuellungAbtrennen(svg); farbebenenSortieren(svg); }catch(e){} });
 }
+// Bei Randfalz "gekruemmt" gibt es keine Knicklinien mehr. Der Regler nGap
+// bestimmt dann, wo die Rundung zwischen zwei Armen in die Armkante uebergeht
+// (seit v345, Name seit v349) - Beschriftung anpassen, Knopf "berühren sich" ausblenden.
+function gapBeschriftung(){
+  // Seit v350: bei Stern + "gefaltet" oder "gekruemmt" gibt es keinen
+  // einstellbaren Knicklinien-Abstand. Gefaltet: die Knicklinien beruehren
+  // sich automatisch. Gekruemmt: stattdessen der Innenradius.
+  const art=(typeof sternRandfalzArt==='function') ? sternRandfalzArt() : 'linie';
+  const sternJetzt=(typeof currentTypeKey==='function') && currentTypeKey()==='star';
+  document.body.classList.toggle('gapAus', sternJetzt && (art==='gefaltet' || art==='kurve'));
+  document.body.classList.toggle('mitInnenR', sternJetzt && art==='kurve');
+  const nf=$('nGap'); const lab=nf && nf.closest('label');
+  const tn=lab ? [...lab.childNodes].find(n=>n.nodeType===3 && n.nodeValue.trim()) : null;
+  const de='Abstand Knicklinie (blau) ';
+  if(tn){ tn.__de=de; tn.nodeValue=(curLang==='en' && I18N[de]!==undefined) ? I18N[de] : de; }
+  const gt=$('gapTouch'); if(gt) gt.style.display='';
+  const hw=$('innenRHinweis');
+  if(hw){
+    const rf=(typeof randfalzStern==='function') ? randfalzStern() : null;
+    const roh=innenRadiusRoh(), eff=innenRadius();
+    const zeig = sternJetzt && art==='kurve' && eff>roh+0.01;
+    hw.style.display = zeig ? 'block' : 'none';
+    if(zeig) hw.textContent = (curLang==='en')
+      ? `For a parallel flange the radius must be larger than the flange width (${rf.w} mm). Used: ${eff} mm.`
+      : `Für einen parallelen Randfalz muss der Radius größer sein als die Randfalz-Breite (${rf.w} mm). Verwendet: ${eff} mm.`;
+  }
+}
+// Koerper ohne Streben (seit v345): die Armlaenge ergibt sich aus der
+// Kantenlaenge (und der Ueberlappung). Der Regler ist gesperrt - darunter
+// steht jetzt, warum, und wie man die Armlaenge trotzdem aendert.
+function armLenHinweis(){
+  const box=$('armLenInfo'), nl=$('nLen'); if(!box||!nl) return;
+  const grp=$('grpArmLen');
+  const zeigen = nl.disabled && grp && grp.style.display!=='none';
+  box.style.display = zeigen ? 'block' : 'none';
+  if(!zeigen) return;
+  const EN=(curLang==='en');
+  const ov=$('nArmOv') ? (parseFloat($('nArmOv').value)||0) : 0;
+  box.innerHTML = EN
+    ? `Without rods the arms of two nodes form the edge together, so the arm length follows from the <a href="#" id="armLenZurKante">edge length</a>${ov>0.05?' and the arm overlap':''}. To change it, set the edge length.`
+    : `Ohne Streben bilden die Arme zweier Knoten gemeinsam die Kante. Die Armlänge ergibt sich deshalb aus der <a href="#" id="armLenZurKante">Kantenlänge</a>${ov>0.05?' und der Überlappung':''}. Zum Ändern die Kantenlänge einstellen.`;
+  const a=$('armLenZurKante');
+  if(a) a.onclick=(ev)=>{ ev.preventDefault(); kanteHervorheben(); };
+}
+function kanteHervorheben(){
+  const e=$('nEdge'); if(!e) return;
+  try{ e.scrollIntoView({block:'center', behavior:'smooth'}); }catch(x){}
+  const g=e.closest('.grp')||e.parentNode;
+  g.style.transition='background-color .2s'; g.style.backgroundColor='rgba(255,200,0,.35)'; g.style.borderRadius='6px';
+  setTimeout(()=>{ g.style.backgroundColor=''; }, 1400);
+  setTimeout(()=>{ try{ e.focus(); e.select(); }catch(x){} }, 350);
+}
+// Zapfen-Regler zeigen die automatischen Werte (seit v347): Breite = halbe
+// Armbreite, Abstand Zapfen-Schlitz = halbe Armlaenge - solange nicht selbst
+// eingestellt. Laeuft bei jedem Neuzeichnen, damit die Anzeige der Armbreite
+// bzw. Armlaenge folgt.
+function zapfenAnzeige(){
+  if(typeof zinkenAn!=='function' || !zinkenAn()) return;
+  const sb=$('zapfenB'), nb=$('nZapfenB');
+  if(sb && nb && !window.__zapfenBManuell){
+    const b=aktuelleArmBreite(); const w=Math.round(Math.min(b/2, Math.max(b-2,1.5))*10)/10;
+    if(document.activeElement!==nb) { nb.value=w; sb.value=w; }
+  }
+  const sa=$('zapfenA'), na=$('nZapfenA');
+  if(sa && na && !window.__zapfenAManuell){
+    const v=Math.round(zapfenAbstand()*10)/10;
+    if(document.activeElement!==na) { na.value=v; sa.value=v; }
+  }
+}
 function render(){
+  try{ gapBeschriftung(); }catch(e){}
+  try{ setTimeout(armLenHinweis,0); }catch(e){}
+  try{ setTimeout(zapfenAnzeige,0); }catch(e){}
   if(typeof kegelArmbreiteNachfuehren==='function') kegelArmbreiteNachfuehren();
   renderIntern();
   try{ hakenHoeheAnzeigen(); }catch(e){}
@@ -9527,7 +9691,7 @@ function buildStaebeSVG(forExport){
     // Automatische Werte (Strebenbreite, Hakenhoehe, Schlitzabstand,
     // Ueberlappung) folgen nach dem Zuruecksetzen wieder ihren Bezugsgroessen.
     const autoFlags=['__strebBManuell','__hakenHManuell','__zapfenAManuell','__ovManuell',
-     '__ovManuellBody','__coneStabWManuell','__strebBZManuell','__matArmZManuell'];
+     '__ovManuellBody','__coneStabWManuell','__strebBZManuell','__matArmZManuell','__zapfenBManuell'];
     autoFlags.forEach(k=>{ window[k]=false; });
     einstellungSetzen(werksEinstellung);
     autoFlags.forEach(k=>{ window[k]=false; });
@@ -9926,7 +10090,8 @@ document.querySelectorAll('#joinModeSeg button').forEach(b=>b.addEventListener('
 // Staebe-SVG ergibt nur im Koerpermodus Sinn (ein Einzelverbinder hat keine
 // Stabliste), und nicht bei "direkt gesteckt".
 function updateJoinExportVis(){
-  const direct = mode==='body' && document.querySelector('#joinSeg .on') && document.querySelector('#joinSeg .on').dataset.v==='direct';
+  // Seit v348 auch im Einzelmodus: dort gibt es den Umschalter ebenfalls.
+  const direct = !!(document.querySelector('#joinSeg .on') && document.querySelector('#joinSeg .on').dataset.v==='direct');
   const anyBall = mode==='ball3d' || (mode==='body' && document.querySelector('#bodyAdapterSeg .on') && document.querySelector('#bodyAdapterSeg .on').dataset.v==='ball3d');
   // Staebe-Vorlage: in Einzel- und Koerpermodus (Stern/Kegel), aber nicht beim
   // Knotenpunkt und nicht bei "direkt gesteckt" (dort gibt es keine Staebe).
@@ -10343,7 +10508,8 @@ function updateMovedGroupVis(){
   // "ohne Streben" gibt es nur im Koerpermodus; der Umschalter behaelt aber
   // seinen Stand, wenn man zum Einzelverbinder zurueckwechselt.
   const jsS=document.querySelector('#joinSeg .on');
-  const mitStreben = mode!=='body' || !(jsS && jsS.dataset.v==='direct');
+  // Seit v348 gilt "ohne Streben" auch im Einzelmodus.
+  const mitStreben = !(jsS && jsS.dataset.v==='direct');
   const jsB=document.querySelector('#joinSeg .on');
   const ballOhne = ballNow && jsB && jsB.dataset.v==='direct';
   if($('grpStab')) $('grpStab').style.display =
@@ -10442,7 +10608,8 @@ function applyMode(){
   if(!inBody && !inBall) $('grpGap').style.display='block';
   $('grpVerteilung').style.display = (inBody||inBall)?'none':'block';
   { const jsC=document.querySelector('#joinSeg .on');
-    $('grpStab').style.display = (inBody || (inBall && jsC && jsC.dataset.v==='direct'))?'none':'block'; }
+    // Ohne Streben (seit v348 auch im Einzelmodus) keine Strebenlaenge.
+    $('grpStab').style.display = (inBody || (jsC && jsC.dataset.v==='direct'))?'none':'block'; }
   if(inBody) $('customWrap').style.display='none';
   if($('grpTilt')) $('grpTilt').style.display = (inBody||inBall)?'none':'block';
   if($('grpKerf')) $('grpKerf').style.display = inBall?'none':'block';
@@ -11303,8 +11470,14 @@ function updateLockOpt(){
     // vorbelegt bleibt die ideale Lage knapp vor der Knicklinie.
     const maxA=Math.max(ideal, Math.floor(zapfenAbstandMax()*10)/10);
     sl.max=nf.max=maxA;
-    if(!window.__zapfenAManuell){ sl.value=nf.value=ideal; }
+    if(!window.__zapfenAManuell){ sl.value=nf.value=Math.min(maxA, zapfenAbstandStandard()); }
     else if(parseFloat(nf.value)>maxA){ sl.value=nf.value=maxA; }
+  })();
+  // Zapfenbreite anzeigen: halbe Armbreite, solange nicht selbst eingestellt.
+  (function(){
+    const sl=$('zapfenB'), nf=$('nZapfenB'); if(!sl||!nf||window.__zapfenBManuell) return;
+    try{ const b=aktuelleArmBreite(); const w=Math.min(b/2, Math.max(b-2,1.5));
+      sl.value=nf.value=Math.round(w*10)/10; }catch(e){}
   })();
   document.body.classList.toggle('ohneLoecher', !loecherAn());
   (function(){
@@ -11369,7 +11542,7 @@ function updateLockOpt(){
   (function(){
     const j=document.querySelector('#joinSeg .on');
     // "ohne Streben" gilt nur im Koerpermodus (siehe auch grpStab/matWrap).
-    document.body.classList.toggle('ohneStreben', mode==='body' && !!(j && j.dataset.v==='direct'));
+    document.body.classList.toggle('ohneStreben', !!(j && j.dataset.v==='direct'));
     // Bei ueberlappenden Armen sitzen die Schlitze symmetrisch zur
     // Kantenmitte; eine Hakenrichtung gibt es dort nicht.
     (function(){
@@ -11485,15 +11658,21 @@ function updateLockOpt(){
     // Verbindungsarten und gehoeren als Punkt der Konstruktion nach oben,
     // nicht erst wenn eine bestimmte Verbindungsart das noetig macht.
     const jsMat=document.querySelector('#joinSeg .on');
-    const mitStrebenMat = mode!=='body' || !(jsMat && jsMat.dataset.v==='direct');
-    zeig('matWrap', brauchtStreb || mitStrebenMat);
+    const mitStrebenMat = !(jsMat && jsMat.dataset.v==='direct');
+    const kegelJetzt = (mode==='cone') || (mode==='body' && document.querySelector('#bodyAdapterSeg .on')
+      && document.querySelector('#bodyAdapterSeg .on').dataset.v==='cone');
+    const falzV=(document.querySelector(mode==='body' ? '#bConeFoldSeg .on' : '#coneFoldSeg .on')||{dataset:{}}).dataset.v;
+    zeig('matWrap', brauchtStreb || mitStrebenMat || (kegelJetzt && falzV==='weld'));
     // Die VERBINDER-Staerke wird nur fuer Zapfen und Haken gebraucht. Die
     // STREBEN-Staerke zusaetzlich fuer Kegelnaht und Doppellage, weil sie dort
     // den Abstand zwischen Innen- und Aussenschale bestimmt.
+    // Seit v348 auch fuer die Kegelnaht (Schlitzbreite) und bei "+ Falz"
+    // (Versatz der oberen Lage um die Materialstaerke).
+    const brauchtKnoten = brauchtVerb || (kegelJetzt && (lockAktiv('naht') || falzV==='weld'));
     ['mat','nMat'].forEach(id=>{ const e=document.getElementById(id); if(!e) return;
-      const lab=e.closest('label'); if(lab) lab.style.display = brauchtVerb?'':'none';
-      if(e.type==='range') e.style.display = brauchtVerb?'':'none';
-      const hb=lab?lab.querySelector('.help-btn'):null; if(hb) hb.style.display = brauchtVerb?'':'none';
+      const lab=e.closest('label'); if(lab) lab.style.display = brauchtKnoten?'':'none';
+      if(e.type==='range') e.style.display = brauchtKnoten?'':'none';
+      const hb=lab?lab.querySelector('.help-btn'):null; if(hb) hb.style.display = brauchtKnoten?'':'none';
     });
     // Ohne Streben gibt es keine Strebendicke, die noch irgendwo eingeht: die
     // Schlitze nehmen dann Verbinderarme bzw. Hakenklammern auf, also
@@ -11513,7 +11692,7 @@ function updateLockOpt(){
   // die Breite folgte still der Armbreite, ohne dass man sie aendern konnte.
   (function(){
     const jsB=document.querySelector('#joinSeg .on');
-    const mitStrebenB = mode!=='body' || !(jsB && jsB.dataset.v==='direct');
+    const mitStrebenB = !(jsB && jsB.dataset.v==='direct');
     ['strebB','nStrebB'].forEach(id=>{
       const e=document.getElementById(id); if(!e) return;
       const lab=e.closest('label');
@@ -11535,7 +11714,7 @@ function updateLockOpt(){
     // Haken + Zapfen: Wahl getrennt/kombiniert und bei "getrennt" eigene
     // Regler fuer die Zapfenstreben (seit v326).
     const jsS=document.querySelector('#joinSeg .on');
-    const mitStr = mode!=='body' || !(jsS && jsS.dataset.v==='direct');
+    const mitStr = !(jsS && jsS.dataset.v==='direct');
     const beide = hakenAn() && zinkenAn() && mitStr;
     const getr = beide && strebModus()==='getrennt';
     if($('grpStrebModus')) $('grpStrebModus').style.display = beide ? '' : 'none';
@@ -11634,6 +11813,7 @@ document.querySelectorAll('#stabLenSeg button').forEach(b=>b.addEventListener('c
   render();
 }));
 if($('stabLens')) $('stabLens').addEventListener('input',()=>render());
+if($('grpArmLen')) $('grpArmLen').addEventListener('pointerdown',()=>{ if($('nLen') && $('nLen').disabled) kanteHervorheben(); });
 document.querySelectorAll('#knickArtSeg button, #randfalzSeg button, #randfalzSternSeg button').forEach(b=>b.addEventListener('click',()=>{
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
@@ -11641,7 +11821,7 @@ document.querySelectorAll('#knickArtSeg button, #randfalzSeg button, #randfalzSt
   render();
   try{ randfalzPlatzieren(); }catch(e){}
 }));
-[['randfalzW','nRandfalzW'],['randfalzE','nRandfalzE']].forEach(([sid,nid])=>{
+[['randfalzW','nRandfalzW'],['randfalzE','nRandfalzE'],['innenR','nInnenR']].forEach(([sid,nid])=>{
   const sl=$(sid), nf=$(nid); if(!sl||!nf) return;
   sl.addEventListener('input',()=>{ nf.value=sl.value; lastSrc=sid; render(); });
   nf.addEventListener('input',()=>{ const v=parseFloat(nf.value);
@@ -11825,6 +12005,8 @@ function setOvUnit(v){
 document.querySelectorAll('.ovUnit button').forEach(b=>b.addEventListener('click',()=>setOvUnit(b.dataset.v)));
 ['zapfenA','nZapfenA'].forEach(id=>{ const e=$(id); if(e)
   e.addEventListener('input',()=>{ window.__zapfenAManuell=true; }, true); });
+['zapfenB','nZapfenB'].forEach(id=>{ const e=$(id); if(e)
+  e.addEventListener('input',()=>{ window.__zapfenBManuell=true; }, true); });
 document.querySelectorAll('#lenSeg button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#lenSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
@@ -12237,7 +12419,7 @@ const I18N = {
   'STL-Datei':'STL file','Datei (STL oder OBJ)':'File (STL or OBJ)','wie im Modell':'as in the model','Kanten ':'Edges ',  'rund':'round','Faltung ab Strebenende ':'Folding from rod end ','Strebenprofil ':'Rod profile ','flach':'flat','Dreieck':'Triangle','Profilhöhe ':'Profile height ','Klebelasche ':'Glue tab ',
   'help_profil':'Only for thin, foldable materials such as paper, card or foil: the free middle part of the rod is folded into a profile, which makes it many times stiffer. The ends resting on the node arm stay flat - holes and pegs work as before. Fold lines are blue.\n\nL: one edge is folded up. U: both edges. Triangle: one side face above and one below the rod, closed with a glue tab or push-fit, the stiffest, also against twisting. Round: the rod is rolled into a tube, for materials that roll but do not fold. The profile height is then the diameter.\n\nSquare: closed rectangular tube, the lid gets the same holes as the rod.\n\nPush-fit: instead of the glue tab, straight teeth as on the cone seam. They are folded at their base, pushed from the inside through the slots on the opposite side and folded over behind. Tooth length 0 = automatic.\n\nDouble layer: L, square and round. The profile lies between the two shells over its full length; its height sets the shell spacing.\n\n3D node: flat means a ready-made rod or tube. Triangle, square and round are folded or rolled from a sheet. The sizes follow from the diameter: with holes the profile fits into the hole from outside, with pegs it fits over the peg from inside. The sheet thickness is included. Teeth and slits stay out of the part that goes into the node. With the rectangular profile only square (width × height) is available.\n\nWith hooks, L and U are available: L folds over the top edge of the upright rod, the node stays the same. U has two hooked walls with a web between them; the node gets two slots per position, web width apart.\n\nFolding from rod end: 0 = full length. To keep holes or pegs free, enter the bearing length on the arm. Chamfer: angle of the side faces at the ends, 90 degrees = square.',
   'Abschrägung ':'Chamfer ','Abstand der Schalen ':'Shell spacing ','Strebenlängen ':'Rod lengths ',
-  help_stablen:'All equal: every rod has the rod length above. Per arm: one length per arm, comma-separated, in the same order as the arms (S1, S2, ...). Missing values use the rod length above. If the arm lengths differ per arm, each rod gets the holes or slots matching ITS arm.','Knick ':'Bend ','Knicklinie':'Fold line','gekrümmte Fläche':'curved surface','gefaltet':'folded','gekrümmt':'curved','Randfalz ':'Edge flange ','parallel':'parallel','bis zum Rand':'to the edge','Randfalz-Breite ':'Flange width ','Endabstand ':'End distance ',
+  help_stablen:'All equal: every rod has the rod length above. Per arm: one length per arm, comma-separated, in the same order as the arms (S1, S2, ...). Missing values use the rod length above. If the arm lengths differ per arm, each rod gets the holes or slots matching ITS arm.','Knick ':'Bend ','Knicklinie':'Fold line','gekrümmte Fläche':'curved surface','gefaltet':'folded','gekrümmt':'curved','Randfalz ':'Edge flange ','Randfalz-Form ':'Flange shape ','parallel':'parallel','bis zum Rand':'to the edge','Randfalz-Breite ':'Flange width ','Endabstand ':'End distance ',
   help_knickart:'None: the arms are bent straight at the blue fold lines as before.\n\nFolded: on each side of every arm a strip is added outside, from the fold line to the end of the arm, cut straight there, and folded over at the arm edge. Between two arms the strips stay connected and are folded along the angle bisector. The fold lines stay and touch automatically.\n\nCurved: no fold lines. The edge flange also runs around the rounded inner corners. Because the crease is curved there, the whole star bends when folding - so the arms tilt without a sharp fold. Parallel: the strip keeps the same width everywhere and is cut straight at the arm end. To the edge: the cut edge runs as a curve from arm to arm, starts parallel to the arm and passes through the point at the set distance in the gap. Tilts up to about 25 to 30 degrees per arm are easy to build (domes, dodecahedron, icosahedron); for steeper corners use "none" or "folded".',
   help_randfalz:'An additional strip along the side edges that is folded over at the blue line. The set arm width stays unchanged: the red cut edge moves outwards, the previous edge becomes the fold line.\n\nParallel: the strip runs at full width to the end of the arm and is cut straight there - the arms become U-channels, good for U, square and round rods.\n\nTo the edge: the strip tapers out before the arm end, the fold line meets the cut edge there. End distance = how far before the arm end.','Materialstärke Blatt ':'Sheet thickness ','Vierkant':'Square','Verschluss':'Closure','Klebelasche':'Glue tab','steckbar':'push-fit','Anzahl Zähne ':'Number of teeth ','Stegbreite ':'Web width ',
   'Breite Zapfenstreben ':'Tab rod width ','Breite Hakenstreben ':'Hook rod width ',
@@ -12261,7 +12443,7 @@ const I18N = {
   'Anzahl Arme ':'Number of arms ','Armlänge ':'Arm length ','Armbreite ':'Arm width ',
   'Strebenlänge ':'Rod length ','Breite ':'Width ','Anzahl Streben ':'Number of rods ',
   'Breite B ':'Width B ',
-  'Abstand Knicklinie (blau) ':'Fold line spacing (blue) ','Löcher pro Arm ':'Holes per arm ','Lochverteilung':'Hole layout',
+  'Abstand Knicklinie (blau) ':'Fold line spacing (blue) ','Innenradius (blau) ':'Inner radius (blue) ','Löcher pro Arm ':'Holes per arm ','Lochverteilung':'Hole layout',
   'Lochabstand ':'Hole spacing ','1. Loch ab Knicklinie ':'1st hole from fold ',
   'Bausystem-Vorlage ':'Building system preset ',
   'help_brickpreset':'Sets hole spacing and hole diameter to match the chosen building system. As soon as you change a value yourself, the selection switches to "free". Check the rod diameter on the real brick, since the press fit depends on tenths of a millimeter.',
@@ -12321,6 +12503,7 @@ const I18N = {
   'Sternknoten · 2D':'Star node · 2D','Kegelecke · Abwicklung':'Cone corner · unrolled',
   'Körper · Knotensatz + Schnittliste':'Body · node set + cut list',
   'help_weld':'Connecting tab: an extra inner strip of this width is added to both shells. The previous inner edge becomes the green fold line; the strip is folded over so inner and outer shell can be glued/riveted flat together.',
+  'help_innenr':'Radius of the blue fold line in the inner corners between two arms. The straight arms begin where the rounding ends, so with a larger radius they move outwards. With the edge flange "parallel" the radius must be larger than the flange width, otherwise the strip cannot follow the rounding. It is then raised automatically.',
   'help_gap':'Spacing 0 = the blue fold lines meet at the center (rods converge to a point). Larger spacing pushes the rods apart. The button sets the value so the rods just touch without the fold lines crossing.',
   'help_holespacing':'Fixed spacing: hole centers sit at exactly equal spacing along the arm, measured from the fold line outward. For Lego e.g. 8 mm. If a hole lands beyond the arm length, the arm is too short – increase arm length or reduce spacing.',
   'help_double':'Double node: the rod is clamped between an inner and an outer plate. The two plates keep the same distance everywhere: the rod width with hook joints (the rod stands on edge), otherwise the rod material thickness. Because the rods are tilted, the fold line of the outer plate sits further out than the inner one, by distance times tan(half the rod tilt). "both" lays inner and outer plate side by side for cutting.',
@@ -12526,6 +12709,12 @@ function randfalzPlatzieren(){
   const kurve = sArt==='kurve';
   if($('knickArtWrap')) $('knickArtWrap').style.display = stern ? '' : 'none';
   if($('randfalzArtWrap')) $('randfalzArtWrap').style.display = (!stern || kurve) ? '' : 'none';
+  // Beschriftung (seit v345): beim Stern steht darueber schon "Randfalz",
+  // hier geht es nur noch um die Form. Beim Kegel ist es der einzige Schalter.
+  { const lab=$('randfalzArtWrap') && $('randfalzArtWrap').querySelector('label');
+    const tn=lab ? [...lab.childNodes].find(n=>n.nodeType===3 && n.nodeValue.trim()) : null;
+    if(tn){ const de = stern ? 'Randfalz-Form ' : 'Randfalz ';
+      tn.__de=de; tn.nodeValue=(curLang==='en' && I18N[de]!==undefined) ? I18N[de] : de; } }
   // Beim Stern gibt es den Randfalz nur mit gekruemmter Flaeche, dort mit
   // eigenem Umschalter ohne "aus".
   if($('randfalzSeg')) $('randfalzSeg').style.display = stern ? 'none' : '';
