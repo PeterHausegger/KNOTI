@@ -111,7 +111,8 @@
   /* Strebenlaenge beim einzelnen 3D-Knoten sichtbar (seit v335, fuer
      Vorschau und Strebenexport); die Logik steckt in updateMovedGroupVis. */
   body.ohneLoecher #grpHoles, body.ohneLoecher #grpHd,
-  body.ohneLoecher #grpHoleMode, body.ohneLoecher #holeSpacingWrap{display:none !important;}
+  body.ohneLoecher #grpHoleMode, body.ohneLoecher #holeSpacingWrap,
+  body.ohneLoecher #grpLochForm, body.ohneLoecher #grpLochSpalten{display:none !important;}
   .seg.multi button.on::before{content:'\2713'; font-size:11px; margin-right:4px;}
   /* Verbindung: aktive Arten wie die Knotentyp-Knoepfe in der Typfarbe
      gefuellt (rot Stern, blau Kegel), mit kleinem Zeichen statt Haekchen. */
@@ -307,6 +308,7 @@
   .bodyInfo .bi-fakten span{background:#E8E6DF; border-radius:9px; padding:1px 7px; color:var(--ink); font-size:11px;}
   .bodyInfo .bi-fakten span.gut{background:#DCEBDF;}
   .bodyInfo .bi-fakten span.acht{background:#F3E4C9;}
+  .seg button.gesperrt{opacity:.45;}
 </style>
 </head>
 <body>
@@ -498,13 +500,14 @@
           <button data-v="ecke" class="on">Ecke</button>
           <button data-v="kante">Kante</button>
         </div>
+        <div id="domeLageHinweis" class="i18n-text" data-i18n="hint_domelage" style="display:none;font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;">Bei geraden Frequenzen liegt in jeder Kantenmitte ein Knoten, oben kann also keine Kante liegen. „Kante oben“ gibt es nur bei 1V, 3V und 5V. Bei geraden Frequenzen ist „Ecke oben“ schon eine Halbkugel.</div>
         <div class="help-text" data-i18n="help_domelage">
           Wie die Kugel vor dem Schnitt gedreht wird. Ecke oben (wie bisher):
           der Rand folgt den vorhandenen Streben. Beim Ikosaeder gibt das bei
           geraden Frequenzen eine Halbkugel, bei ungeraden (3V, 5V) eine etwas
-          flachere Kuppel. Kante oben: der Schnitt liegt genau am Äquator, also
-          eine Halbkugel bei jeder Frequenz. Streben, die den Schnitt kreuzen,
-          enden am Boden als kurze Fußstreben. Der Oktaeder hat mit Ecke oben
+          flachere Kuppel. Kante oben (nur bei ungeraden Frequenzen): der
+          Schnitt liegt genau am Äquator, also eine Halbkugel. Streben, die den
+          Schnitt kreuzen, enden am Boden als kurze Fußstreben. Der Oktaeder hat mit Ecke oben
           bei jeder Frequenz einen ebenen Äquator ohne gekürzte Streben.
         </div>
       </div>
@@ -1342,6 +1345,38 @@
     <label>Lochdurchmesser <span><input class="numfield" type="number" id="nHd" min="0.1" max="199" step="0.1" value="2"><span class="unit">mm</span></span></label>
     <input type="range" id="hd" min="0.1" max="29" value="2" step="0.1">
   </div>
+  <div class="grp" id="grpLochForm">
+    <label>Lochform <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
+    <div class="seg" id="lochFormSeg">
+      <button data-v="rund" class="on">rund</button>
+      <button data-v="lang">Langloch</button>
+    </div>
+    <div class="help-text" data-i18n="help_lochform">
+      Langloch: das Loch wird entlang des Arms bzw. der Strebe gestreckt. So
+      lässt sich die Strebe beim Zusammenbau etwas verschieben, und Toleranzen
+      gleichen sich aus. Die Länge ist die Gesamtlänge des Langlochs; sie ist
+      nie kleiner als der Lochdurchmesser.
+    </div>
+    <div id="langlochWrap" style="display:none;">
+      <label style="margin-top:9px;">Langlochlänge <span><input class="numfield" type="number" id="nLanglochL" min="0.5" max="60" step="0.5" value="6"><span class="unit">mm</span></span></label>
+      <input type="range" id="langlochL" min="0.5" max="40" value="6" step="0.5">
+    </div>
+  </div>
+  <div class="grp" id="grpLochSpalten">
+    <label>Lochspalten <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nLochSpalten" min="1" max="3" step="1" value="1"><span class="help-btn" onclick="toggleHelp(this)">?</span></span></label>
+    <input type="range" id="lochSpalten" min="1" max="3" value="1" step="1">
+    <div class="help-text" data-i18n="help_lochspalten">
+      Mehrere Lochreihen nebeneinander, quer zum Arm, zum Beispiel für Duplo
+      oder breite Streben. Knoten und Streben bekommen dasselbe Lochbild. Der
+      Spaltenabstand folgt automatisch der Armbreite (bei einer Bausystem-
+      Vorlage deren Raster), bis du ihn selbst einstellst.
+    </div>
+    <div id="spaltenWrap" style="display:none;">
+      <label style="margin-top:9px;">Spaltenabstand <span><input class="numfield" type="number" id="nSpaltenA" min="0.5" max="60" step="0.1" value="3"><span class="unit">mm</span></span></label>
+      <input type="range" id="spaltenA" min="0.5" max="40" value="3" step="0.1">
+      <div id="spaltenInfo" style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45;"></div>
+    </div>
+  </div>
   <div class="grp" id="grpHoleMode">
     <label>Lochverteilung</label>
     <div class="seg" id="holeModeSeg">
@@ -1816,7 +1851,7 @@ function toggleHelp(btn){
 // Programmversion. Sie steht in der Fusszeile, auf jedem Export und in der
 // Einstellungsdatei - bei einer Rueckmeldung ist damit sofort klar, welche
 // Fassung gemeint ist.
-const KNOTI_VERSION='345';
+const KNOTI_VERSION='347';
 let PX_PER_MM=4;
 let BODY_PX=4;      // eigener Zoom fuer die 3D-Koerperzeichnung
 const state={};
@@ -2315,7 +2350,14 @@ function bodyData(key){
       const g=geoKugel(freq, segWert('domeBasisSeg','ico'));
       // Was oben liegt (seit v344): eine Ecke (wie bisher), die Mitte einer
       // Kante oder die Mitte einer Flaeche des Grundkoerpers.
-      const lage=segWert('domeLageSeg','ecke');
+      // Bei geraden Frequenzen sitzt in jeder Kantenmitte des Grundkoerpers ein
+      // Knoten, oben laege also keine Kante, sondern ein Knoten (seit v346).
+      const lageGewaehlt=segWert('domeLageSeg','ecke');
+      const lage=(lageGewaehlt==='kante' && freq%2===0) ? 'ecke' : lageGewaehlt;
+      { const kb=document.querySelector('#domeLageSeg button[data-v="kante"]'), hw=$('domeLageHinweis');
+        const gerade=freq%2===0;
+        if(kb) kb.classList.toggle('gesperrt', gerade);
+        if(hw){ hw.style.display = (gerade && lageGewaehlt==='kante') ? 'block' : 'none'; } }
       let obenRichtung=null;
       if(lage==='kante'){
         const b0=g.baseV[0]; let best=-2, bj=1;
@@ -4494,8 +4536,8 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       for(let k=0;k<nH0;k++){
         const rad = (eigen && isFinite(eigen[k])) ? (rin+eigen[k])
                                                  : (Ra - (Ra-rGreen)*(k+1)/(nH0+1));
-        if(rad>rGreen+0.3 && rad<Ra-0.3){ const p=pol(rad,a);
-          holes+=`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="${r.toFixed(2)}"/>`; }
+        if(rad>rGreen+0.3 && rad<Ra-0.3){ const p=pol(rad,a), u=pol(1,a);
+          holes+=lochSVG(p[0],p[1],u[0],u[1],r,hd||2,'',2,'loch'); }
       }
     });
   }
@@ -4966,6 +5008,54 @@ function roundCorners(ring,radius,opt){
 // ====================== Schnittfugen-Korrektur (Kerf) ======================
 function kerfHalf(){ return (state.kerf||0)/2; }
 function holeR(d){ return Math.max(0.1, d/2 - kerfHalf()); }
+// ---- Lochbild (seit v347): Langloch und mehrere Lochspalten -------------
+// Jedes Loch wird ueber seinen Mittelpunkt auf der Armachse und die Arm-
+// richtung (ux,uy) gezeichnet. Spalten liegen quer zum Arm, Langloecher sind
+// entlang des Arms gestreckt. Knoten, Streben, DXF und STL nutzen dieselben
+// Funktionen, damit die Lochbilder deckungsgleich bleiben.
+function langlochAn(){ const b=document.querySelector('#lochFormSeg .on'); return !!(b && b.dataset.v==='lang'); }
+function langlochLaenge(){ const v=(typeof sync==='function' && $('langlochL')) ? sync('langlochL','nLanglochL',lastSrc) : 6; return (isFinite(v)&&v>0)?v:6; }
+function lochSpalten(){ const v=(typeof sync==='function' && $('lochSpalten')) ? Math.round(sync('lochSpalten','nLochSpalten',lastSrc)) : 1; return Math.max(1, Math.min(3, v||1)); }
+function spaltenAbstandAuto(){
+  const n=lochSpalten();
+  try{ const sel=$('brickPreset'); if(sel && sel.value && BRICK_PRESETS[sel.value]) return BRICK_PRESETS[sel.value].gap; }catch(e){}
+  const w=(typeof armBreiteAktuell==='function') ? armBreiteAktuell() : (state.wid||6);
+  return Math.round(w/n*10)/10;
+}
+function spaltenAbstand(){
+  if(!window.__spaltenAManuell) return spaltenAbstandAuto();
+  const v=(typeof sync==='function' && $('spaltenA')) ? sync('spaltenA','nSpaltenA',lastSrc) : 3;
+  return (isFinite(v)&&v>0)?v:3;
+}
+function lochRichtung(x,y,cx,cy){ const dx=x-(cx||0), dy=y-(cy||0), l=Math.hypot(dx,dy); return l>1e-9?[dx/l,dy/l]:[1,0]; }
+function lochMitten(x,y,ux,uy){
+  const n=lochSpalten(); if(n<=1) return [[x,y]];
+  const a=spaltenAbstand(), px=-uy, py=ux;
+  return Array.from({length:n},(_,k)=>{ const o=(k-(n-1)/2)*a; return [x+px*o, y+py*o]; });
+}
+// halbe Laenge des geraden Stuecks eines Langlochs (0 = rundes Loch)
+function langlochHalb(d){ return langlochAn() ? Math.max(0, (langlochLaenge()-d)/2) : 0; }
+function lochSVG(x,y,ux,uy,r,d,attr,nk,cls){
+  const f=v=>v.toFixed(nk===undefined?2:nk); attr=attr||'';
+  const s=langlochHalb(d);
+  return lochMitten(x,y,ux,uy).map(([mx,my])=>{
+    if(s<0.005) return `<circle cx="${f(mx)}" cy="${f(my)}" r="${f(r)}"${attr}/>`;
+    const nx=-uy*r, ny=ux*r;
+    const a1=[mx-ux*s+nx, my-uy*s+ny], a2=[mx+ux*s+nx, my+uy*s+ny], b2=[mx+ux*s-nx, my+uy*s-ny], b1=[mx-ux*s-nx, my-uy*s-ny];
+    const R=r.toFixed(3);
+    return `<path${cls?` class="${cls}"`:''} d="M ${f(a1[0])},${f(a1[1])} L ${f(a2[0])},${f(a2[1])} A ${R} ${R} 0 0 0 ${f(b2[0])},${f(b2[1])} L ${f(b1[0])},${f(b1[1])} A ${R} ${R} 0 0 0 ${f(a1[0])},${f(a1[1])} Z"${attr}/>`;
+  }).join('');
+}
+function langlochPoly(mx,my,ux,uy,r,s,seg){
+  seg=seg||16; const pts=[]; const a0=Math.atan2(uy,ux);
+  for(let i=0;i<=seg;i++){ const t=a0-Math.PI/2+Math.PI*i/seg; pts.push([mx+ux*s+r*Math.cos(t), my+uy*s+r*Math.sin(t)]); }
+  for(let i=0;i<=seg;i++){ const t=a0+Math.PI/2+Math.PI*i/seg; pts.push([mx-ux*s+r*Math.cos(t), my-uy*s+r*Math.sin(t)]); }
+  return pts;
+}
+function lochPolys(x,y,ux,uy,r,d){
+  const s=langlochHalb(d);
+  return lochMitten(x,y,ux,uy).map(([mx,my])=> s<0.005 ? circlePoly(mx,my,r) : langlochPoly(mx,my,ux,uy,r,s));
+}
 // Polygon um 'off' nach AUSSEN versetzen (positiver Wert = groesser).
 function offsetRing(ring, off){
   if(Math.abs(off)<1e-4) return ring.map(p=>[p[0],p[1]]);
@@ -5035,7 +5125,10 @@ function zapfenForm(){
   const b=document.querySelector('#zapfenFormSeg .on');
   return b ? b.dataset.v : 'pfeil';
 }
+// Voreinstellung seit v347: halbe Armbreite, bis man sie selbst aendert.
+function zapfenBreiteAuto(){ const w=(typeof armBreiteAktuell==='function') ? armBreiteAktuell() : (state.wid||6); return Math.max(1, Math.round(w/2*10)/10); }
 function zapfenBreite(){
+  if(!window.__zapfenBManuell) return zapfenBreiteAuto();
   const v=(typeof sync==='function' && $('zapfenB')) ? sync('zapfenB','nZapfenB',lastSrc) : 4;
   return (isNaN(v)||v<=0) ? 4 : v;
 }
@@ -5556,7 +5649,7 @@ function centerHoleSVG(){
 
 function connectorGroup(c, dx, label, forExport, radius){
   let cut=c.rings.map(r=>'M '+r.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' L ')+' Z').join(' ');
-  let holes=c.holes.map(h=>`<circle cx="${h[0].toFixed(2)}" cy="${h[1].toFixed(2)}" r="${holeR(state.hd).toFixed(2)}"/>`).join('');
+  let holes=c.holes.map(h=>lochSVG(h[0],h[1],...lochRichtung(h[0],h[1]),holeR(state.hd),state.hd)).join('');
   if(c.slots) holes += c.slots.map(s=>'M '+s.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' L ')+' Z')
                               .map(d=>`<path d="${d}"/>`).join('');
   let stab=c.stab.map(s=>`<line x1="${s[0][0].toFixed(2)}" y1="${s[0][1].toFixed(2)}" x2="${s[1][0].toFixed(2)}" y2="${s[1][1].toFixed(2)}"/>`).join('');
@@ -5850,7 +5943,7 @@ function geomToSVG(g,forExport){
   const px=2*ext*PX_PER_MM;
   const sizeAttr=forExport?`width="${(2*ext).toFixed(0)}mm" height="${(2*ext).toFixed(0)}mm"`
                           :`width="${px}" height="${px}"`;
-  let holes=g.holes.map(h=>`<circle cx="${h[0].toFixed(2)}" cy="${h[1].toFixed(2)}" r="${holeR(state.hd).toFixed(2)}"/>`).join('');
+  let holes=g.holes.map(h=>lochSVG(h[0],h[1],...lochRichtung(h[0],h[1]),holeR(state.hd),state.hd)).join('');
   if(g.slots) holes += g.slots.map(s=>'M '+s.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' L ')+' Z')
                               .map(d=>`<path d="${d}"/>`).join('');
   let stab=g.stab.map(s=>`<line x1="${s[0][0].toFixed(2)}" y1="${s[0][1].toFixed(2)}" x2="${s[1][0].toFixed(2)}" y2="${s[1][1].toFixed(2)}"/>`).join('');
@@ -5905,6 +5998,19 @@ function rot3(p){
   return [x1,y1,z2];
 }
 function iso(p){ const r=rot3(p); return [r[0], r[1]]; }
+// Koerperansicht (seit v346): Koerper stehen mit z nach oben auf dem Boden.
+// rot3() ist fuer die Knoten gebaut und behandelt y als Hochachse - beim
+// Koerper zeigte "Front" darum von oben und "Top" von der Seite. Hier eine
+// eigene Kamera um die senkrechte z-Achse: Front = von vorne, Top = von oben,
+// Iso = von vorne rechts oben. Liefert [x, y, Tiefe] (Tiefe gross = vorne).
+function koerperProjektion(v){
+  const phi=-camAz, el=camEl, se=Math.sin(el), ce=Math.cos(el), sp=Math.sin(phi), cp=Math.cos(phi);
+  const d=[ce*sp, -ce*cp, se];             // vom Koerper zur Kamera
+  const u=[-se*sp, se*cp, ce];             // Bildschirm oben
+  const r=[u[1]*d[2]-u[2]*d[1], u[2]*d[0]-u[0]*d[2], u[0]*d[1]-u[1]*d[0]];   // rechts
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  return [dot(v,r), -dot(v,u), dot(v,d)];
+}
 function isoDepth(p){ return rot3(p)[2]; }
 
 
@@ -6691,7 +6797,7 @@ const KOERPER_TEXT={
   triaugPrism:['Dreiecksprisma mit drei Pyramiden auf den Seiten, vierzehn Dreiecke.','Triangular prism with three pyramids on its sides, fourteen triangles.'],
   gyroBipyr4:['Quadratisches Antiprisma mit zwei Spitzen, sechzehn Dreiecke.','Square antiprism with two tips, sixteen triangles.'],
   geo:['Ganze Kugel. Frequenz 1 ist der Grundkörper selbst.','Full sphere. Frequency 1 is the base solid itself.'],
-  dome:['Kuppel. „Kante oben“ gibt bei jeder Frequenz eine Halbkugel mit ebenem Rand, der Oktaeder schon mit „Ecke oben“.','Dome. "Edge on top" gives a hemisphere with a flat rim at every frequency, the octahedron already with "corner on top".'],
+  dome:['Kuppel. Halbkugel mit ebenem Rand: bei geraden Frequenzen mit „Ecke oben“, bei ungeraden (3V, 5V) mit „Kante oben“. Der Oktaeder immer mit „Ecke oben“.','Dome. Hemisphere with a flat rim: at even frequencies with "corner on top", at odd ones (3V, 5V) with "edge on top". The octahedron always with "corner on top".'],
   grid:['Würfelzellen: einfach, aber ohne Diagonalen nicht steif.','Cube cells: simple, but not rigid without diagonals.'],
   octet:['Tetraeder und Oktaeder abwechselnd: eine Strebenlänge, nur Dreiecke, sehr steif (Bell, Fuller). Felder x/y, Lagen z.','Alternating tetrahedra and octahedra: one rod length, only triangles, very rigid (Bell, Fuller). Cells x/y, layers z.'],
 };
@@ -6851,8 +6957,9 @@ function renderBody(){
 
   // Baut die 3D-Körperansicht als SVG-String (Kanten + Ecken, drehbar).
   function bodySketchSVG(){
-    const pts2=body.verts.map(iso);
-    const depth=body.verts.map(isoDepth);
+    const pr=body.verts.map(koerperProjektion);
+    const pts2=pr.map(p=>[p[0],p[1]]);
+    const depth=pr.map(p=>p[2]);
     const xs=pts2.map(p=>p[0]), ys=pts2.map(p=>p[1]);
     const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
     const w=maxx-minx,h=maxy-miny, pad=20;
@@ -7886,12 +7993,19 @@ function buildDXF(g){
     e+=`0\nLWPOLYLINE\n8\n${layer}\n100\nAcDbEntity\n100\nAcDbPolyline\n90\n${q.length}\n70\n1\n`;
     q.forEach(p=>e+=`10\n${(p[0]+ox).toFixed(3)}\n20\n${p[1].toFixed(3)}\n`);
   };
+  // Loecher mit Spalten/Langloch (seit v347): runde als CIRCLE, Langloecher als Polylinie.
+  const lochDXF=(x,y,h,ox,layer)=>{
+    const [ux,uy]=lochRichtung(x,y), r=holeR(state.hd), s=langlochHalb(state.hd);
+    lochMitten(x,y,ux,uy).forEach(([mx,my])=>{
+      if(s<0.005) circ(mx+ox,my,r,layer); else poly(langlochPoly(mx,my,ux,uy,r,s,24),layer,ox);
+    });
+  };
   if(g.double){
     let ox=0;
     g.connectors.forEach((item)=>{
       const c=item.c; const sfx=item.name.toUpperCase();
       c.rings.forEach(r=>poly(r,'SCHNITT_'+sfx, ox));
-      c.holes.forEach(h=>circ(h[0]+ox,h[1],holeR(state.hd),'BOHRUNG_'+sfx));
+      c.holes.forEach(h=>lochDXF(h[0],h[1],h,ox,'BOHRUNG_'+sfx));
       c.stab.forEach(s=>line(s[0][0]+ox,s[0][1],s[1][0]+ox,s[1][1],'KNICKLINIE_'+sfx));
       if(state.center>0) circ(ox,0,state.center/2,'MITTELLOCH_'+sfx);
       ox += 2*c.outer + 20;
@@ -7899,7 +8013,7 @@ function buildDXF(g){
     e+='0\nENDSEC\n0\nEOF\n'; return e;
   }
   g.rings.forEach(r=>poly(r,'SCHNITT'));
-  g.holes.forEach(h=>circ(h[0],h[1],holeR(state.hd),'BOHRUNG'));
+  g.holes.forEach(h=>lochDXF(h[0],h[1],h,0,'BOHRUNG'));
   g.stab.forEach(s=>line(s[0][0],s[0][1],s[1][0],s[1][1],'KNICKLINIE'));
   if(state.center>0) circ(0,0,state.center/2,'MITTELLOCH');
   e+='0\nENDSEC\n0\nEOF\n'; return e;
@@ -8465,7 +8579,7 @@ function bodyAdapterSheet(forExport){
     g+=`<path d="${cut}" fill="${forExport?'none':'#FAF9F6'}" stroke="#FF0000" stroke-width="0.4"/>`;
     // Bohrungen UND Schlitze: im Koerpermodus wurden die Schlitze bisher
     // nicht ausgegeben, dadurch fehlten Zapfen- und Hakenaufnahmen.
-    let innen = t.holes.map(h=>`<circle cx="${h[0].toFixed(2)}" cy="${h[1].toFixed(2)}" r="${holeR(state.hd).toFixed(2)}"/>`).join('');
+    let innen = t.holes.map(h=>lochSVG(h[0],h[1],...lochRichtung(h[0],h[1]),holeR(state.hd),state.hd)).join('');
     if(t.slots) innen += t.slots.map(s=>`<path d="M `+s.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' L ')+` Z"/>`).join('');
     g+=`<g fill="none" stroke="#000000" stroke-width="0.4">`+innen+(state.center>0?`<circle cx="0" cy="0" r="${holeR(state.center).toFixed(2)}"/>`:'')+`</g>`;
     g+=`<g fill="none" stroke="#0000FF" stroke-width="0.5">`+t.stab.map(s=>`<line x1="${s[0][0].toFixed(2)}" y1="${s[0][1].toFixed(2)}" x2="${s[1][0].toFixed(2)}" y2="${s[1][1].toFixed(2)}"/>`).join('')+`</g>`;
@@ -8689,7 +8803,7 @@ function currentCutlistBasis(){
     let txt=`${EN?'Cut list':'Schnittliste'} – ${EN?'Single node':'Einzelknoten'}\n${g.ang.length} ${g.ang.length===1?(EN?'arm':'Arm'):(EN?'arms':'Arme')}\n\n`;
     txt+=`${EN?'Node bearing length per arm':'Knoten-Auflagelänge je Arm'}: ${state.len} mm\n`;
     txt+=`${EN?'Fold line':'Knicklinie'} ${g.rEnd.toFixed(1)} mm ${EN?'from the centre':'von der Mitte'}\n`;
-    txt+=`${EN?'Arm width':'Armbreite'} ${state.wid} mm, ${EN?'holes/arm':'Löcher/Arm'} ${state.holes} (Ø ${state.hd} mm)\n`;
+    txt+=`${EN?'Arm width':'Armbreite'} ${state.wid} mm, ${EN?'holes/arm':'Löcher/Arm'} ${state.holes} (Ø ${state.hd} mm${langlochAn()?(EN?', slot length ':', Langloch ')+Math.max(state.hd,langlochLaenge())+' mm':''}${lochSpalten()>1?(', '+lochSpalten()+(EN?' columns ':' Spalten ')+spaltenAbstand()+' mm'):''})\n`;
     txt+=`${EN?'Rod spacing (gap)':'Abstand Streben (Spalt)'}: ${state.gap} mm\n`;
     txt+=`\n${EN?'Note: for the single node the tool does not fix a rod length – you':'Hinweis: Beim Einzelknoten legt das Tool keine Strebenlänge fest – die'}\n`;
     txt+=`${EN?'plug in rods as needed. The fold line sits '+g.rEnd.toFixed(1)+' mm from the':'Streben steckst du nach Bedarf ein. Die Knicklinie sitzt '+g.rEnd.toFixed(1)+' mm vom'}\n`;
@@ -9435,7 +9549,7 @@ function buildStaebeSVG(forExport){
       lochY.forEach(L0=>offsets.forEach(off=>{
         [off, len-off].forEach((x,i)=>{
           if(((i===0 && x<len/2) || (i===1 && x>len/2)) && x>=L0.x0 && x<=L0.x1)
-            out+=`<circle cx="${x.toFixed(1)}" cy="${L0.y.toFixed(1)}" r="${holeR(holeD).toFixed(1)}" fill="none" stroke="#000000" stroke-width="0.4"/>`;
+            out+=lochSVG(x,L0.y,1,0,holeR(holeD),holeD,' fill="none" stroke="#000000" stroke-width="0.4"',1);
         });
       }));
     }
@@ -9469,8 +9583,8 @@ function buildStaebeSVG(forExport){
     }
     offsets.forEach(off=>{
       const xl=off, xr=len-off;
-      if(xl < len/2) out+=`<circle cx="${xl.toFixed(1)}" cy="${cy.toFixed(1)}" r="${holeR(holeD).toFixed(1)}" fill="none" stroke="#000000" stroke-width="0.4"/>`;
-      if(xr > len/2) out+=`<circle cx="${xr.toFixed(1)}" cy="${cy.toFixed(1)}" r="${holeR(holeD).toFixed(1)}" fill="none" stroke="#000000" stroke-width="0.4"/>`;
+      if(xl < len/2) out+=lochSVG(xl,cy,1,0,holeR(holeD),holeD,' fill="none" stroke="#000000" stroke-width="0.4"',1);
+      if(xr > len/2) out+=lochSVG(xr,cy,1,0,holeR(holeD),holeD,' fill="none" stroke="#000000" stroke-width="0.4"',1);
     });
     return out;
   };
@@ -9874,7 +9988,7 @@ function buildStaebeSVG(forExport){
     // Automatische Werte (Strebenbreite, Hakenhoehe, Schlitzabstand,
     // Ueberlappung) folgen nach dem Zuruecksetzen wieder ihren Bezugsgroessen.
     const autoFlags=['__strebBManuell','__hakenHManuell','__zapfenAManuell','__ovManuell',
-     '__ovManuellBody','__coneStabWManuell','__strebBZManuell','__matArmZManuell'];
+     '__ovManuellBody','__coneStabWManuell','__strebBZManuell','__matArmZManuell','__zapfenBManuell','__spaltenAManuell'];
     autoFlags.forEach(k=>{ window[k]=false; });
     einstellungSetzen(werksEinstellung);
     autoFlags.forEach(k=>{ window[k]=false; });
@@ -10043,6 +10157,11 @@ $('bodySel').addEventListener('change',()=>{ setTimeout(()=>{ if(typeof renderAn
   render();
 });
 
+// Lochform (seit v347)
+document.querySelectorAll('#lochFormSeg button').forEach(b=>b.addEventListener('click',()=>{
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); render();
+}));
 // Grundkoerper und Lage der geodaetischen Kugel/Kuppel (seit v344)
 ['geoBasisSeg','domeBasisSeg','domeLageSeg'].forEach(id=>{
   document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
@@ -10993,7 +11112,7 @@ function bodyAdapterGeometryList(){
     const conn=buildConnector(ang,rEnd);
     const geo={rings:[], holes:[], foldCircles:[], foldLines:[]};
     conn.rings.forEach(r=>geo.rings.push(r));
-    conn.holes.forEach(hp=>geo.holes.push(circlePoly(hp[0],hp[1],hr)));
+    conn.holes.forEach(hp=>lochPolys(hp[0],hp[1],...lochRichtung(hp[0],hp[1]),hr,state.hd).forEach(q=>geo.holes.push(q)));
     (conn.slots||[]).forEach(s=>geo.holes.push(s.map(q=>[q[0],q[1]])));
     if(state.center>0) geo.holes.push(circlePoly(0,0,Math.max(0.05,state.center/2-kerfHalf())));
     conn.stab.forEach(seg=>geo.foldLines.push({x1:seg[0][0],y1:seg[0][1],x2:seg[1][0],y2:seg[1][1]}));
@@ -11098,6 +11217,8 @@ function coneShellToGeometry(sectorSVG, dx){
   // Aussenkontur = erster path mit rotem Stroke
   const conturePath=[...g.querySelectorAll('path')].find(p=>(p.getAttribute('stroke')||'').toUpperCase()==='#FF0000');
   if(conturePath){ out.rings.push(pathToPolygon(conturePath.getAttribute('d'), dx)); }
+  // Langloecher (seit v347) als Pfade mit Klasse "loch".
+  g.querySelectorAll('path.loch').forEach(pl=>{ out.holes.push(pathToPolygon(pl.getAttribute('d'), dx)); });
   // Loecher = alle circles (schwarz)
   g.querySelectorAll('circle').forEach(c=>{
     const cx=+c.getAttribute('cx')-dx, cy=+c.getAttribute('cy'), r=+c.getAttribute('r');
@@ -11121,7 +11242,7 @@ function currentAdapterGeometry(){
     teile.forEach((t,i)=>{
       const dx=i*abst;
       (t.rings||[]).forEach(r=>out.rings.push(r.map(q=>[q[0]+dx,q[1]])));
-      (t.holes||[]).forEach(hp=>out.holes.push(circlePoly(hp[0]+dx,hp[1],hr)));
+      (t.holes||[]).forEach(hp=>lochPolys(hp[0],hp[1],...lochRichtung(hp[0],hp[1]),hr,state.hd).forEach(q=>out.holes.push(q.map(p=>[p[0]+dx,p[1]]))));
       // Zapfen-, Haken- und Splintschlitze gehoeren ebenfalls ins STL.
       (t.slots||[]).forEach(s=>out.holes.push(s.map(q=>[q[0]+dx,q[1]])));
       if(state.center>0) out.holes.push(circlePoly(dx,0,Math.max(0.05,state.center/2-kerfHalf())));
@@ -11653,7 +11774,8 @@ function updateLockOpt(){
   // selbst bedient hat.
   (function(){
     if(typeof zapfenAbstandIdeal!=='function') return;
-    const ideal=Math.round(zapfenAbstandIdeal()*10)/10;
+    // Voreinstellung seit v347: halber Hoechstwert.
+    const ideal=Math.max(2, Math.round(zapfenAbstandIdeal()/2*10)/10);
     const sl=$('zapfenA'), nf=$('nZapfenA');
     if(!sl||!nf) return;
     // Hoechstwert seit v319: beim Stern bis in die Mitte (zapfenAbstandMax),
@@ -11969,6 +12091,25 @@ function labelSetzen(inputId, de){
 }
 // Automatische Werte der Zapfenstreben anzeigen, solange nicht selbst gesetzt.
 function zapfenStrebenAnzeigen(){
+  if(!window.__zapfenBManuell && $('nZapfenB')){
+    const v=zapfenBreiteAuto(); $('nZapfenB').value=v; $('zapfenB').value=Math.max(+$('zapfenB').min, Math.min(+$('zapfenB').max, v));
+  }
+  if($('nSpaltenA')){
+    const n=lochSpalten();
+    if($('spaltenWrap')) $('spaltenWrap').style.display = n>1 ? 'block' : 'none';
+    if($('langlochWrap')) $('langlochWrap').style.display = langlochAn() ? 'block' : 'none';
+    if(!window.__spaltenAManuell){ const v=spaltenAbstandAuto(); $('nSpaltenA').value=v; $('spaltenA').value=Math.max(+$('spaltenA').min, Math.min(+$('spaltenA').max, v)); }
+    const inf=$('spaltenInfo');
+    if(inf && n>1){
+      const EN=(typeof curLang!=='undefined'&&curLang==='en');
+      const w=armBreiteAktuell(), rand=w/2-((n-1)/2*spaltenAbstand()+(state.hd||2)/2);
+      inf.textContent = rand<0.5
+        ? (EN?`⚠ The outer holes reach the arm edge (arm width ${w} mm). Widen the arm or reduce the spacing.`
+             :`⚠ Die äußeren Löcher reichen an den Armrand (Armbreite ${w} mm). Arm breiter oder Abstand kleiner machen.`)
+        : (EN?`Edge distance ${rand.toFixed(1)} mm at arm width ${w} mm. Rods need the same width.`
+             :`Randabstand ${rand.toFixed(1)} mm bei Armbreite ${w} mm. Die Streben brauchen dieselbe Breite.`);
+    }
+  }
   if(!window.__strebBZManuell && $('nStrebBZ')){
     const v=armBreiteAktuell(); $('nStrebBZ').value=v; $('strebBZ').value=Math.max(+$('strebBZ').min, Math.min(+$('strebBZ').max, v));
   }
@@ -12020,7 +12161,7 @@ document.querySelectorAll('#strebModusSeg button').forEach(b=>b.addEventListener
   b.classList.add('on');
   updateLockOpt(); render();
 }));
-[['strebBZ','__strebBZManuell'],['nStrebBZ','__strebBZManuell'],['matArmZ','__matArmZManuell'],['nMatArmZ','__matArmZManuell']].forEach(([id,f])=>{
+[['zapfenB','__zapfenBManuell'],['nZapfenB','__zapfenBManuell'],['spaltenA','__spaltenAManuell'],['nSpaltenA','__spaltenAManuell'],['strebBZ','__strebBZManuell'],['nStrebBZ','__strebBZManuell'],['matArmZ','__matArmZManuell'],['nMatArmZ','__matArmZManuell']].forEach(([id,f])=>{
   const e=$(id); if(e) e.addEventListener('input',()=>{ window[f]=true; }, true);
 });
 [['strebBZ','nStrebBZ'],['matArmZ','nMatArmZ']].forEach(([sid,nid])=>{
@@ -12675,7 +12816,11 @@ const I18N = {
   'Oktett-Fachwerk (Felder x/y, Lagen z)':'Octet truss (cells x/y, layers z)',
   'Grundkörper':'Base solid','Ikosaeder':'Icosahedron','Oktaeder':'Octahedron',
   'Oben liegt ':'On top ','Oben liegt':'On top','Ecke':'Corner','Kante':'Edge','Fläche':'Face',
-  help_domelage:'How the sphere is turned before cutting. Corner on top (as before): the rim follows the existing rods. With the icosahedron this gives a hemisphere at even frequencies, a slightly lower dome at odd ones (3V, 5V). Edge on top: the cut lies exactly at the equator, so a hemisphere at every frequency. Rods crossing the cut end at the ground as short foot rods. With corner on top the octahedron has a flat equator at every frequency without shortened rods.',
+  'Lochform ':'Hole shape ','rund':'round','Langloch':'Slot','Langlochlänge ':'Slot length ','Lochspalten ':'Hole columns ','Spaltenabstand ':'Column spacing ',
+  help_lochform:'Slot: the hole is stretched along the arm or rod. The rod can then be shifted a little during assembly, and tolerances even out. The length is the total length of the slot; it is never smaller than the hole diameter.',
+  help_lochspalten:'Several rows of holes side by side, across the arm, for example for Duplo or wide rods. Nodes and rods get the same hole pattern. The column spacing follows the arm width automatically (with a building-system preset its grid) until you set it yourself.',
+  hint_domelage:'At even frequencies there is a node in the middle of every edge, so no edge can lie on top. "Edge on top" only exists at 1V, 3V and 5V. At even frequencies "corner on top" is already a hemisphere.',
+  help_domelage:'How the sphere is turned before cutting. Corner on top (as before): the rim follows the existing rods. With the icosahedron this gives a hemisphere at even frequencies, a slightly lower dome at odd ones (3V, 5V). Edge on top (odd frequencies only): the cut lies exactly at the equator, so a hemisphere. Rods crossing the cut end at the ground as short foot rods. With corner on top the octahedron has a flat equator at every frequency without shortened rods.',
   'Höhe ':'Height ','Felder X ':'Cells X ','Felder Y ':'Cells Y ','Felder Z ':'Cells Z ',
   'STL importieren':'Import STL','Datei importieren (STL/OBJ)':'Import file (STL/OBJ)',
   'Ikosaeder-Ecke (5 Streben, fehlt 60°)':'Icosahedron corner (5 rods, 60° missing)',
