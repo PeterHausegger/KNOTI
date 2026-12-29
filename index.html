@@ -94,8 +94,6 @@
   /* Aktiver Umschalter: kraeftiger Rahmen statt Vollfuellung, damit der
      farbige Verbindertyp-Knopf der einzige gefuellte Block bleibt. */
   body.ohneStreben #grpStab{display:none !important;}
-  body.gapAus #grpGap{display:none !important;}
-  body:not(.mitInnenR) #grpInnenR{display:none !important;}
   body.ohneHakenRichtung #hakenRichtungSeg,
   body.ohneHakenRichtung #hakenRichtungLab{display:none !important;}
   body:not(.istKegel) .nurKegel{display:none !important;}
@@ -219,14 +217,6 @@
   .subsect .chev{margin-left:auto; font-size:10px; transition:transform .15s;}
   .subsect.closed .chev{transform:rotate(-90deg);}
   .subbox.zu{display:none;}
-  /* Aufgeklappte Untergruppe als eigener, leicht hinterlegter Block mit
-     Randstrich (seit v345): man sieht, was dazugehoert und wo sie endet. */
-  .subbox{background:rgba(26,43,34,0.04); border-left:3px solid rgba(26,43,34,0.16);
-    border-radius:0 8px 8px 0; padding:10px 10px 2px 11px; margin:2px 0 14px;}
-  .subbox .grp{margin-bottom:13px;}
-  .subbox .subbox{background:rgba(26,43,34,0.035); margin-left:-2px;}
-  .subsect:not(.closed){color:var(--ink);}
-  .mehrBox{margin-bottom:6px;}
   /* Dezente Fusszeile, wie in anderen Programmen unten in der Leiste. */
   .copyright{margin:22px 0 4px; padding-top:12px; border-top:1px solid var(--grid);
     font-size:11px; color:var(--muted); opacity:0.85; line-height:1.6;}
@@ -310,6 +300,13 @@
     white-space:nowrap;flex:none;}
   .viewbar .seg{margin:0;flex:none;display:inline-flex;width:auto;}
   .viewbar .seg button{flex:none;white-space:nowrap;width:auto;}
+  /* Kurzbeschreibung des gewaehlten Koerpers (seit v344) */
+  .bodyInfo{font-size:11.5px; line-height:1.45; color:var(--muted); margin-top:7px;}
+  .bodyInfo b{color:var(--ink); font-weight:600;}
+  .bodyInfo .bi-fakten{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;}
+  .bodyInfo .bi-fakten span{background:#E8E6DF; border-radius:9px; padding:1px 7px; color:var(--ink); font-size:11px;}
+  .bodyInfo .bi-fakten span.gut{background:#DCEBDF;}
+  .bodyInfo .bi-fakten span.acht{background:#F3E4C9;}
 </style>
 </head>
 <body>
@@ -423,32 +420,93 @@
     <div class="grp">
       <label>Körper</label>
       <select id="bodySel" style="width:100%;padding:7px;border:1px solid var(--grid);border-radius:2px;font-size:13px;background:var(--paper);">
-        <option value="tetra">Tetraeder (4 Ecken)</option>
+        <optgroup label="1. Eigene Form">
+        <option value="stl">Datei importieren (STL/OBJ)</option>
+        </optgroup>
+        <optgroup label="2. Prismen und Pyramiden (einstellbar)">
+        <option value="pyramid">Pyramide (3-10 Seiten, auch Stumpf)</option>
+        <option value="prism">Prisma (einstellbar)</option>
+        <option value="antiprism">Antiprisma (einstellbar)</option>
+        <option value="bipyramid">Bipyramide / Doppelpyramide</option>
+        <option value="box8">8-Ecken-Körper (L/B/H + Winkel)</option>
+        </optgroup>
+        <optgroup label="3. Platonische Körper">
+        <option value="tetra" selected>Tetraeder (4 Ecken)</option>
         <option value="cube">Würfel (8 Ecken)</option>
         <option value="octa">Oktaeder (6 Ecken)</option>
         <option value="ico">Ikosaeder (12 Ecken)</option>
         <option value="dodeca">Dodekaeder (20 Ecken)</option>
+        </optgroup>
+        <optgroup label="4. Kugeln und Kuppeln">
         <option value="geo">Geodätische Kugel</option>
         <option value="dome">Geodätische Kuppel</option>
-        <option value="pyramid">Pyramide (3-10 Seiten, auch Stumpf)</option>
-        <option value="box8">8-Ecken-Körper (L/B/H + Winkel)</option>
-        <option value="prism">Prisma (einstellbar)</option>
-        <option value="antiprism">Antiprisma (einstellbar)</option>
-        <option value="bipyramid">Bipyramide / Doppelpyramide</option>
+        </optgroup>
+        <optgroup label="5. Archimedische Körper">
+        <option value="cubocta">Kuboktaeder (12 Ecken)</option>
+        <option value="icosidodeca">Ikosidodekaeder (30 Ecken)</option>
+        </optgroup>
+        <optgroup label="6. Catalan-Körper">
+        <option value="triakisTetra">Triakis-Tetraeder (8 Ecken)</option>
+        <option value="tetrakisHexa">Tetrakis-Hexaeder (14 Ecken)</option>
+        <option value="triakisOcta">Triakis-Oktaeder (14 Ecken)</option>
+        <option value="pentakisDodeca">Pentakis-Dodekaeder (32 Ecken)</option>
+        <option value="rhombDodeca">Rhombendodekaeder (14 Ecken)</option>
+        <option value="rhombTria">Rhombentriakontaeder (32 Ecken)</option>
+        </optgroup>
+        <optgroup label="7. Deltaeder (nur gleichseitige Dreiecke)">
+        <option value="bipyr3">Dreieck-Doppelpyramide (5 Ecken)</option>
+        <option value="bipyr5">Fünfeck-Doppelpyramide (7 Ecken)</option>
+        <option value="snubDisph">Snub-Disphenoid (8 Ecken)</option>
+        <option value="triaugPrism">Dreifach erweitertes Dreiecksprisma (9 Ecken)</option>
+        <option value="gyroBipyr4">Verdrehte Quadrat-Doppelpyramide (10 Ecken)</option>
+        </optgroup>
+        <optgroup label="8. Gitter und Tragwerke">
         <option value="grid">Raumgitter (Felder x/y/z)</option>
-        <option value="stl">Datei importieren (STL/OBJ)</option>
+        <option value="octet">Oktett-Fachwerk (Felder x/y, Lagen z)</option>
+        </optgroup>
       </select>
+      <div id="bodyInfo" class="bodyInfo"></div>
     </div>
     <div id="geoControls" style="display:none;">
       <div class="grp">
         <label>Frequenz <input class="numfield" type="number" id="nGeoFreq" min="1" max="6" step="1" value="2"></label>
         <input type="range" id="geoFreq" min="1" max="6" value="2" step="1">
       </div>
+      <div class="grp">
+        <label>Grundkörper</label>
+        <div class="seg" id="geoBasisSeg">
+          <button data-v="ico" class="on">Ikosaeder</button>
+          <button data-v="octa">Oktaeder</button>
+        </div>
+      </div>
     </div>
     <div id="domeControls" style="display:none;">
       <div class="grp">
         <label>Frequenz <input class="numfield" type="number" id="nDomeFreq" min="1" max="6" step="1" value="2"></label>
         <input type="range" id="domeFreq" min="1" max="6" value="2" step="1">
+      </div>
+      <div class="grp">
+        <label>Grundkörper</label>
+        <div class="seg" id="domeBasisSeg">
+          <button data-v="ico" class="on">Ikosaeder</button>
+          <button data-v="octa">Oktaeder</button>
+        </div>
+      </div>
+      <div class="grp">
+        <label>Oben liegt <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
+        <div class="seg" id="domeLageSeg">
+          <button data-v="ecke" class="on">Ecke</button>
+          <button data-v="kante">Kante</button>
+        </div>
+        <div class="help-text" data-i18n="help_domelage">
+          Wie die Kugel vor dem Schnitt gedreht wird. Ecke oben (wie bisher):
+          der Rand folgt den vorhandenen Streben. Beim Ikosaeder gibt das bei
+          geraden Frequenzen eine Halbkugel, bei ungeraden (3V, 5V) eine etwas
+          flachere Kuppel. Kante oben: der Schnitt liegt genau am Äquator, also
+          eine Halbkugel bei jeder Frequenz. Streben, die den Schnitt kreuzen,
+          enden am Boden als kurze Fußstreben. Der Oktaeder hat mit Ecke oben
+          bei jeder Frequenz einen ebenen Äquator ohne gekürzte Streben.
+        </div>
       </div>
     </div>
     <div id="prismControls" style="display:none;">
@@ -805,7 +863,6 @@
     <label>Armlänge <span><input class="numfield" type="number" id="nLen" min="5" max="500" step="0.1" value="26"><span class="unit">mm</span></span></label>
     <input type="range" id="len" min="10" max="240" value="26" step="0.1">
   </div>
-  <div id="armLenInfo" style="display:none;font-size:11px;color:var(--muted);margin:-4px 0 10px;line-height:1.45;"></div>
   <div class="grp" id="grpWid">
     <label>Armbreite <span><input class="numfield" type="number" id="nWid" min="1" max="200" step="0.1" value="6"><span class="unit">mm</span></span></label>
     <input type="range" id="wid" min="3" max="90" value="6" step="0.1">
@@ -820,20 +877,6 @@
       Der Knopf setzt den Wert so, dass sich die Streben gerade berühren, ohne
       dass die Knicklinien sich kreuzen.
     </div>
-  </div>
-  <!-- Innenradius (seit v350): nur Stern + Randfalz gekruemmt. Ersetzt dort
-       "Abstand Knicklinie". -->
-  <div class="grp" id="grpInnenR">
-    <label>Innenradius (blau) <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nInnenR" min="1" max="80" step="0.5" value="8"><span class="unit">mm</span><span class="help-btn" onclick="toggleHelp(this)">?</span></span></label>
-    <input type="range" id="innenR" min="1" max="60" value="8" step="0.5">
-    <div class="help-text" data-i18n="help_innenr">
-      Radius der blauen Faltlinie in den Innenecken zwischen zwei Armen. Die
-      geraden Arme beginnen dort, wo die Rundung endet; mit größerem Radius
-      rücken sie deshalb nach außen. Beim Randfalz "parallel" muss der Radius
-      größer sein als die Randfalz-Breite, sonst kann der Streifen der Rundung
-      nicht folgen. Er wird dann automatisch angehoben.
-    </div>
-    <div id="innenRHinweis" style="display:none;font-size:11px;color:#b8541b;margin-top:6px;line-height:1.45;"></div>
   </div>
   <div class="grp" id="grpFil">
     <label>Eckenabrundung <span><input class="numfield" type="number" id="nFil" min="0" max="40" step="0.1" value="2"><span class="unit">mm</span></span></label>
@@ -879,7 +922,7 @@
       </div>
     </div>
     <div id="randfalzArtWrap">
-      <label style="margin-top:9px;">Randfalz-Form <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
+      <label style="margin-top:9px;">Randfalz <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
       <div class="seg" id="randfalzSeg">
         <button data-v="aus" class="on">aus</button>
         <button data-v="parallel">parallel</button>
@@ -1353,8 +1396,8 @@
         <button data-v="pfeil" class="on">Pfeil</button>
         <button data-v="trapez">Trapez</button>
       </div>
-      <label style="margin-top:9px;">Zapfenlänge <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenL" min="2" max="30" step="0.5" value="5"><span class="unit">mm</span></span></label>
-      <input type="range" id="zapfenL" min="2" max="30" value="5" step="0.5">
+      <label style="margin-top:9px;">Zapfenlänge <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenL" min="2" max="30" step="0.5" value="7"><span class="unit">mm</span></span></label>
+      <input type="range" id="zapfenL" min="2" max="30" value="7" step="0.5">
       <label style="margin-top:9px;">Widerhaken-Winkel <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenW" min="0" max="35" step="1" value="0"><span class="unit">°</span></span></label>
       <input type="range" id="zapfenW" min="0" max="35" value="0" step="1">
       <label style="margin-top:9px;">Zapfenbreite <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nZapfenB" min="1" max="40" step="0.5" value="4"><span class="unit">mm</span></span></label>
@@ -1631,7 +1674,7 @@
     <div><i style="border-color:#8e44ad"></i>Knoten-Beschriftung (lila)</div>
     <div><i style="border-color:#00a3a3"></i>Zusatzinfo (türkis)</div>
   </div>
-  <div class="copyright">© 2026 Peter Hausegger · KNOTI <span id="versionTxt"></span><br><span id="zaehlerTxt" style="display:none"></span>
+  <div class="copyright">© 2026 Peter Hausegger · KNOTI <span id="versionTxt"></span><br>
     <span class="kontaktTxt">Lizenz:</span> <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>
   · <a class="kontaktTxt" href="galerie.html">Beispiele ansehen</a><br>
     <span class="kontaktTxt">Kontakt und Feedback:</span> <a id="kontaktLink" href="#">peter.hausegger [at] kph-es.at</a></div>
@@ -1773,7 +1816,7 @@ function toggleHelp(btn){
 // Programmversion. Sie steht in der Fusszeile, auf jedem Export und in der
 // Einstellungsdatei - bei einer Rueckmeldung ist damit sofort klar, welche
 // Fassung gemeint ist.
-const KNOTI_VERSION='350';
+const KNOTI_VERSION='345';
 let PX_PER_MM=4;
 let BODY_PX=4;      // eigener Zoom fuer die 3D-Koerperzeichnung
 const state={};
@@ -1944,14 +1987,21 @@ function angles(){
 function rot(x,y,deg){const a=deg*Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a), x*Math.sin(a)+y*Math.cos(a)];}
 
 // ---- Koerper-Geometrie ----
+function segWert(id, standard){ const b=document.querySelector('#'+id+' .on'); return (b && b.dataset.v) || standard; }
 const PHI=(1+Math.sqrt(5))/2;
 // Geodaetische Kugel (Ikosaeder-basiert) mit Frequenz f: jede Ikosaeder-Kante
 // wird in f Teile geteilt, die Punkte auf die Einheitskugel projiziert. Liefert
 // verts + edges (ohne Duplikate).
-function icosphere(f){
+function icosphere(f){ return geoKugel(f,'ico'); }
+// Seit v344 auch auf Oktaeder-Basis. Liefert zusaetzlich baseV/faces, damit
+// die Kuppel eine Ecke, Kante oder Flaeche des Grundkoerpers nach oben drehen kann.
+function geoKugel(f, basis){
   f=Math.max(1,Math.round(f));
-  const base=[[-1,PHI,0],[1,PHI,0],[-1,-PHI,0],[1,-PHI,0],[0,-1,PHI],[0,1,PHI],[0,-1,-PHI],[0,1,-PHI],[PHI,0,-1],[PHI,0,1],[-PHI,0,-1],[-PHI,0,1]];
-  const faces=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const okta = basis==='octa';
+  const base= okta ? [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+    : [[-1,PHI,0],[1,PHI,0],[-1,-PHI,0],[1,-PHI,0],[0,-1,PHI],[0,1,PHI],[0,-1,-PHI],[0,1,-PHI],[PHI,0,-1],[PHI,0,1],[-PHI,0,-1],[-PHI,0,1]];
+  const faces= okta ? [[4,0,2],[4,2,1],[4,1,3],[4,3,0],[5,2,0],[5,1,2],[5,3,1],[5,0,3]]
+    : [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
   const baseV=base.map(v=>{const l=Math.hypot(...v);return [v[0]/l,v[1]/l,v[2]/l];});
   const verts=[]; const vkey={};
   const norm=v=>{const l=Math.hypot(...v);return [v[0]/l,v[1]/l,v[2]/l];};
@@ -1987,9 +2037,127 @@ function icosphere(f){
     }
   });
   const edges=[...edgeSet].map(s=>s.split(',').map(Number));
+  return {verts, edges, baseV, faces};
+}
+
+// ---- Weitere Koerper (seit v344) -----------------------------------------
+// Archimedische Koerper, Catalan-Koerper, Deltaeder und Oktett-Fachwerk.
+// Kanten werden aus den Abstaenden gewonnen; bei mehreren Kantenlaengen
+// steht die LAENGSTE vorne, damit die eingestellte Kantenlaenge (analyzeBody
+// normiert auf die erste Kante) immer die laengste Strebe meint.
+function kantenNaechste(v, tol){
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  let mind=Infinity;
+  for(let i=0;i<v.length;i++) for(let j=i+1;j<v.length;j++){ const x=d(v[i],v[j]); if(x>1e-9 && x<mind) mind=x; }
+  const e=[];
+  for(let i=0;i<v.length;i++) for(let j=i+1;j<v.length;j++){ if(d(v[i],v[j])<mind*(1+(tol||0.01))) e.push([i,j]); }
+  return e;
+}
+function kantenLaengsteZuerst(v, e){
+  const L=([a,b])=>Math.hypot(v[a][0]-v[b][0],v[a][1]-v[b][1],v[a][2]-v[b][2]);
+  return e.slice().sort((p,q)=>L(q)-L(p));
+}
+// alle Vorzeichen der zyklischen Vertauschungen von (a,b,c), ohne Doppelte
+function zyklischPM(a,b,c){
+  const o=[], seen=new Set();
+  [[a,b,c],[c,a,b],[b,c,a]].forEach(p=>{
+    for(const sx of [1,-1]) for(const sy of [1,-1]) for(const sz of [1,-1]){
+      const q=[p[0]*sx,p[1]*sy,p[2]*sz].map(x=>x===0?0:x);
+      const k=q.map(x=>x.toFixed(6)).join(',');
+      if(!seen.has(k)){ seen.add(k); o.push(q); }
+    }
+  });
+  return o;
+}
+const KOERPER_RICHTUNGEN={
+  tetra: [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],
+  cube:  zyklischPM(1,1,1),
+  octa:  zyklischPM(1,0,0),
+  // Dodekaeder wie im Koerper 'dodeca' und die dazu passenden Flaechenrichtungen
+  dodeca: zyklischPM(1,1,1).concat(zyklischPM(0,1/PHI,PHI)),
+  dodecaFl: zyklischPM(0,PHI,1),
+  // Ikosaeder wie im Koerper 'ico' und die dazu passenden Flaechenrichtungen
+  ico:   zyklischPM(1,PHI,0),
+  icoFl: zyklischPM(1,1,1).concat(zyklischPM(PHI,1/PHI,0)),
+};
+// Kleetope: auf jede Flaeche des Grundkoerpers eine flache Pyramide. r ist der
+// Abstand der Spitze von der Mitte (Grundkoerper-Ecken auf Radius 1), so
+// gewaehlt, dass alle Flaechenwinkel gleich werden (Catalan-Koerper).
+function kisKoerper(base, flaechen, k, r){
+  const nv=v=>{ const l=Math.hypot(v[0],v[1],v[2]); return [v[0]/l,v[1]/l,v[2]/l]; };
+  const B=base.map(nv), D=flaechen.map(nv);
+  const verts=B.slice(); const edges=kantenNaechste(B,0.01);
+  D.forEach(d=>{
+    const ia=verts.length; verts.push([d[0]*r,d[1]*r,d[2]*r]);
+    B.map((b,i)=>({i,dot:b[0]*d[0]+b[1]*d[1]+b[2]*d[2]})).sort((p,q)=>q.dot-p.dot)
+     .slice(0,k).forEach(o=>edges.push([ia,o.i]));
+  });
+  return {verts, edges:kantenLaengsteZuerst(verts,edges)};
+}
+// Rautenkoerper: Ecken zweier Schalen, Kanten nur zwischen den Schalen.
+function rautenKoerper(aussen, innen, r, k){
+  const nv=v=>{ const l=Math.hypot(v[0],v[1],v[2]); return [v[0]/l,v[1]/l,v[2]/l]; };
+  const A=aussen.map(nv), I=innen.map(nv);
+  const verts=A.slice(); const edges=[];
+  I.forEach(d=>{
+    const ia=verts.length; verts.push([d[0]*r,d[1]*r,d[2]*r]);
+    A.map((b,i)=>({i,dot:b[0]*d[0]+b[1]*d[1]+b[2]*d[2]})).sort((p,q)=>q.dot-p.dot)
+     .slice(0,k).forEach(o=>edges.push([ia,o.i]));
+  });
   return {verts, edges};
 }
+function koerperExtra(key){
+  const KR=KOERPER_RICHTUNGEN;
+  const mitKanten=v=>({verts:v, edges:kantenNaechste(v,0.01)});
+  switch(key){
+    // --- Archimedische Koerper: alle Kanten gleich, alle Ecken gleich
+    case 'cubocta': return mitKanten(zyklischPM(1,1,0));
+    case 'icosidodeca': return mitKanten(zyklischPM(0,0,PHI).concat(zyklischPM(0.5,PHI/2,PHI*PHI/2)));
+    // --- Catalan-Koerper (Duale der archimedischen): alle Flaechen gleich,
+    //     alle Flaechenwinkel gleich. Spitzenradien numerisch bestimmt.
+    case 'triakisTetra':   return kisKoerper(KR.tetra, KR.tetra.map(v=>v.map(x=>-x)), 3, 0.6);
+    case 'tetrakisHexa':   return kisKoerper(KR.cube,  KR.octa, 4, Math.sqrt(3)/2);
+    case 'triakisOcta':    return kisKoerper(KR.octa,  KR.cube, 3, Math.sqrt(3)/(1+Math.SQRT2));
+    case 'pentakisDodeca': return kisKoerper(KR.dodeca, KR.dodecaFl, 5, 0.9741542059);
+    case 'rhombDodeca':    return rautenKoerper(KR.octa, KR.cube, Math.sqrt(3)/2, 3);
+    case 'rhombTria':      return rautenKoerper(KR.ico, KR.icoFl, Math.sqrt(3/(1+PHI*PHI)), 3);
+    // --- Deltaeder: nur gleichseitige Dreiecke (Kante 1)
+    case 'bipyr3':{ const R=1/Math.sqrt(3), h=Math.sqrt(2/3); const v=[];
+      for(let k=0;k<3;k++){ const a=k*2*Math.PI/3; v.push([R*Math.cos(a),R*Math.sin(a),0]); }
+      v.push([0,0,h],[0,0,-h]); return mitKanten(v); }
+    case 'bipyr5':{ const R=1/(2*Math.sin(Math.PI/5)), h=Math.sqrt(1-R*R); const v=[];
+      for(let k=0;k<5;k++){ const a=k*2*Math.PI/5; v.push([R*Math.cos(a),R*Math.sin(a),0]); }
+      v.push([0,0,h],[0,0,-h]); return mitKanten(v); }
+    case 'snubDisph':{ const q=0.16902222942417575, r=Math.sqrt(q), s=Math.sqrt((1-q)/(2*q)), t=Math.sqrt(2-2*q);
+      return mitKanten([[t,r,0],[-t,r,0],[0,-r,t],[0,-r,-t],[1,-s,0],[-1,-s,0],[0,s,1],[0,s,-1]]); }
+    case 'triaugPrism':{ const R=1/Math.sqrt(3); const v=[];
+      for(let k=0;k<3;k++){ const a=k*2*Math.PI/3; v.push([R*Math.cos(a),R*Math.sin(a),0.5]); }
+      for(let k=0;k<3;k++){ const a=k*2*Math.PI/3; v.push([R*Math.cos(a),R*Math.sin(a),-0.5]); }
+      for(let k=0;k<3;k++){ const a=(k+0.5)*2*Math.PI/3, rm=R*Math.cos(Math.PI/3)+Math.SQRT1_2;
+        v.push([rm*Math.cos(a),rm*Math.sin(a),0]); }
+      return mitKanten(v); }
+    case 'gyroBipyr4':{ const R=Math.SQRT1_2, h=Math.sqrt(1-(1-Math.cos(Math.PI/4))), v=[];
+      for(let k=0;k<4;k++){ const a=k*Math.PI/2; v.push([R*Math.cos(a),R*Math.sin(a),h/2]); }
+      for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4; v.push([R*Math.cos(a),R*Math.sin(a),-h/2]); }
+      v.push([0,0,h/2+Math.SQRT1_2],[0,0,-h/2-Math.SQRT1_2]); return mitKanten(v); }
+    // --- Oktett-Fachwerk: Lagen aus Quadratrastern, jede zweite um ein halbes
+    //     Feld versetzt, Lagenabstand 1/sqrt2 -> alle Kanten gleich lang.
+    case 'octet':{
+      const nx=Math.round(sync('gridX','nGridX',lastSrc));
+      const ny=Math.round(sync('gridY','nGridY',lastSrc));
+      const nz=Math.round(sync('gridZ','nGridZ',lastSrc));
+      const v=[];
+      for(let k=0;k<=nz;k++){
+        const ung=k%2===1, mx=ung?nx-1:nx, my=ung?ny-1:ny, o=ung?0.5:0;
+        for(let j=0;j<=my;j++) for(let i=0;i<=mx;i++) v.push([i+o-nx/2, j+o-ny/2, k*Math.SQRT1_2]);
+      }
+      return mitKanten(v);
+    }
+  }
+  return null;
+}
 function bodyData(key){
+  { const ex=koerperExtra(key); if(ex) return ex; }
   const facesToEdges=faces=>{const e=new Set();faces.forEach(f=>{for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length];e.add(Math.min(a,b)+','+Math.max(a,b));}});return [...e].map(s=>s.split(',').map(Number));};
   switch(key){
     case 'tetra':{const v=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
@@ -2078,7 +2246,7 @@ function bodyData(key){
     }
     case 'geo':{
       const freq=Math.max(1,Math.round(sync('geoFreq','nGeoFreq',lastSrc))||2);
-      const g=icosphere(freq);
+      const g=geoKugel(freq, segWert('geoBasisSeg','ico'));
       return {verts:g.verts, edges:g.edges};
     }
     case 'pyramid':{
@@ -2144,10 +2312,19 @@ function bodyData(key){
       // sitzt. Dann liegen die Knoten auf waagrechten Breitenkreisen und der
       // Schnitt kann eine ganze Knotenreihe treffen.
       const freq=Math.max(1,Math.round(sync('domeFreq','nDomeFreq',lastSrc))||2);
-      const g=icosphere(freq);
+      const g=geoKugel(freq, segWert('domeBasisSeg','ico'));
+      // Was oben liegt (seit v344): eine Ecke (wie bisher), die Mitte einer
+      // Kante oder die Mitte einer Flaeche des Grundkoerpers.
+      const lage=segWert('domeLageSeg','ecke');
+      let obenRichtung=null;
+      if(lage==='kante'){
+        const b0=g.baseV[0]; let best=-2, bj=1;
+        g.baseV.forEach((b,j)=>{ if(j===0) return; const d=b[0]*b0[0]+b[1]*b0[1]+b[2]*b0[2]; if(d>best){ best=d; bj=j; } });
+        const b1=g.baseV[bj]; obenRichtung=[b0[0]+b1[0], b0[1]+b1[1], b0[2]+b1[2]];
+      }
       // --- Ecke auf den Nordpol drehen (Rodrigues) ---
       const polDrehung=(vs)=>{
-        const n=vs[0].slice(), L=Math.hypot(n[0],n[1],n[2])||1;
+        const n=(obenRichtung||vs[0]).slice(), L=Math.hypot(n[0],n[1],n[2])||1;
         n[0]/=L; n[1]/=L; n[2]/=L;
         const ax=[n[1], -n[0], 0], al=Math.hypot(ax[0],ax[1],ax[2]);
         if(al<1e-9) return (n[2]>=0) ? vs.map(v=>v.slice()) : vs.map(v=>[v[0],-v[1],-v[2]]);
@@ -2164,6 +2341,51 @@ function bodyData(key){
       const fullV=polDrehung(g.verts);
       const fullE=g.edges;
       const TOL=1e-4;
+      // --- Kante oben (seit v344): genau am Aequator schneiden. Streben, die
+      // den Schnitt kreuzen, enden am Boden (kurze Fussstreben); die Schnitt-
+      // punkte und die Knoten in der Ebene bilden den Standring. So entsteht
+      // bei jeder Frequenz eine Halbkugel mit ebenem Rand.
+      if(lage==='kante'){
+        const dst=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+        const ls=fullE.map(([a,b])=>dst(fullV[a],fullV[b])).sort((a,b)=>a-b);
+        const emed=ls[Math.floor(ls.length/2)];
+        const L0=dst(fullV[fullE[0][0]],fullV[fullE[0][1]]);
+        const zs=[]; fullV.forEach(v=>{ if(!zs.some(z=>Math.abs(z-v[2])<TOL)) zs.push(v[2]); });
+        const kand=zs.filter(z=>z>-0.9 && z<0.3)
+                     .sort((a,b)=>(Math.round(Math.abs(a)*1e4)-Math.round(Math.abs(b)*1e4)) || (a-b));
+        for(const zc of kand){
+          const keep=fullV.map(v=>v[2]>=zc-TOL);
+          const idxMap={}, verts=[], edges=[];
+          fullV.forEach((v,i)=>{ if(keep[i]){ idxMap[i]=verts.length; verts.push(v.slice()); } });
+          const ring=[]; fullV.forEach((v,i)=>{ if(keep[i] && Math.abs(v[2]-zc)<TOL) ring.push(idxMap[i]); });
+          let halbMin=Infinity;
+          fullE.forEach(([a,b])=>{
+            if(keep[a]&&keep[b]){ edges.push([idxMap[a],idxMap[b]]); return; }
+            if(keep[b]) [a,b]=[b,a];
+            if(!keep[a] || fullV[a][2]<=zc+TOL) return;
+            const A=fullV[a], B=fullV[b], t=(A[2]-zc)/(A[2]-B[2]);
+            const S=[A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, zc];
+            halbMin=Math.min(halbMin, dst(A,S));
+            verts.push(S); ring.push(verts.length-1); edges.push([idxMap[a], verts.length-1]);
+          });
+          if(ring.length<3 || halbMin<0.25*emed) continue;
+          ring.forEach(i=>{ verts[i][2]=zc; });
+          const sort=ring.slice().sort((a,b)=>Math.atan2(verts[a][1],verts[a][0])-Math.atan2(verts[b][1],verts[b][0]));
+          const da=new Set(edges.map(([a,b])=>a<b?a+'-'+b:b+'-'+a));
+          let rMax=0, rMin=Infinity; const neu=[];
+          for(let k=0;k<sort.length;k++){
+            const a=sort[k], b=sort[(k+1)%sort.length], d=dst(verts[a],verts[b]);
+            rMax=Math.max(rMax,d); rMin=Math.min(rMin,d);
+            if(!da.has(a<b?a+'-'+b:b+'-'+a)) neu.push([a,b]);
+          }
+          if(rMax>1.6*emed || rMin<0.3*emed) continue;
+          edges.push(...neu);
+          // Bezugskante (fuer die eingestellte Kantenlaenge) wie bei "Ecke oben".
+          const k0=edges.findIndex(([a,b])=>Math.abs(dst(verts[a],verts[b])-L0)<1e-6);
+          if(k0>0){ const e0=edges.splice(k0,1)[0]; edges.unshift(e0); }
+          return {verts, edges};
+        }
+      }
       // Nachbarzahl in der ganzen Kugel - daran erkennt man spaeter den Rand.
       const nbVoll=fullV.map(()=>0);
       fullE.forEach(([a,b])=>{ nbVoll[a]++; nbVoll[b]++; });
@@ -3709,9 +3931,7 @@ function sternRandfalz(ring, ang, rEnd, rf, rRound){
       // Streifen beider Arme aufeinander. Dort braucht es eine Faltlinie auf
       // der Winkelhalbierenden - von der Innenecke bis zur Spitze der
       // Schnittkante -, sonst laesst sich der Streifen nicht umlegen.
-      // Seit v350 laeuft der Streifen bei genuegend Innenradius als echtes
-      // Band um die Rundung - dann gibt es keine Spitze und keine Faltlinie.
-      if(rf.art==='parallel' && innenRadius() <= rf.w + 0.2){
+      if(rf.art==='parallel'){
         const iA=li[0].arm, iB=li[li.length-1].arm;
         if(iA!==iB){
           let bx=achsen[iA].u[0]+achsen[iB].u[0], by=achsen[iA].u[1]+achsen[iB].u[1]; const bl=Math.hypot(bx,by);
@@ -3909,17 +4129,9 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
   };
   let path=`M ${P(RarmFor(0), firstA - oL - edgeL(firstA))}`;
   const randFalzK=[];          // Randfalz-Linien (seit v337)
-  // Materialstaerke an der Naht (seit v345): Bei "+ Falz" liegt die Lage am
-  // Nahtende (letzter Arm im Zuschnitt) beim Zusammenrollen auf der anderen
-  // und auf dem umgelegten Falz. Dadurch rutscht sie um eine Materialstaerke
-  // nach aussen. Ihr Armende wird deshalb um genau diese Staerke laenger und
-  // die Nahtzinken ruecken um dasselbe Mass nach aussen - so schliessen beide
-  // Kanten buendig und die Zinken treffen die Schlitze. Die Schlitze bleiben.
-  const lastK = armAngs.length-1;
-  const nahtDT = (weldFold && weldW>0 && armAngs.length>1 && typeof matThick==='function') ? matThick() : 0;
   for(let k=0;k<armAngs.length;k++){
     const a=armAngs[k];
-    const Rk=RarmFor(k) + (k===lastK ? nahtDT : 0);
+    const Rk=RarmFor(k);
     const aL_extra = (k===0)? oL : 0;      // Ueberlappung links nur am ersten Arm
     const aR_extra = (k===armAngs.length-1)? oR : 0; // rechts nur am letzten
     const aR=a+edgeR(a)+aR_extra;
@@ -4046,8 +4258,6 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
         const rc = 2*rMitte - (Rk+Rn)/2;         // Stuetzpunkt der Kurve
         path+=` Q ${P(Math.max(rGreen+0.5, rc), mid)} ${P(Rn,aNextL)}`;
       }
-      // Kleiner Absatz am Beginn des verlaengerten letzten Arms (seit v345).
-      if(k+1===lastK && nahtDT>0) path+=` L ${P(Rn+nahtDT,aNextL)}`;
     }
   }
   const aEnd=lastA + edgeR(lastA) + oR;
@@ -4125,14 +4335,11 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       const r1 = rMitte + breite/2, r2 = rMitte - breite/2;
       // Widerhaken: die Flanken springen am Zapfengrund seitlich vor.
       const wh=breite*Math.tan(nahtHakenGrad()*Math.PI/180)*0.5;
-      // Zinken um die Materialstaerke nach aussen (seit v345, nur "+ Falz"),
-      // der Schlitz darunter bleibt an seinem Platz.
-      const z1=r1+nahtDT, z2=r2+nahtDT;
-      path += ` L ${P(z1,aEnd)}`;
-      if(wh>0.05) path += ` L ${P(z1+wh, aEnd+dAng*0.35)}`;
-      path += ` L ${P(z1, aEnd+dAng)} L ${P(z2, aEnd+dAng)}`;
-      if(wh>0.05) path += ` L ${P(z2-wh, aEnd+dAng*0.35)}`;
-      path += ` L ${P(z2,aEnd)}`;
+      path += ` L ${P(r1,aEnd)}`;
+      if(wh>0.05) path += ` L ${P(r1+wh, aEnd+dAng*0.35)}`;
+      path += ` L ${P(r1, aEnd+dAng)} L ${P(r2, aEnd+dAng)}`;
+      if(wh>0.05) path += ` L ${P(r2-wh, aEnd+dAng*0.35)}`;
+      path += ` L ${P(r2,aEnd)}`;
       const halbA = (t/2+0.08)/Math.max(rMitte,1)*180/Math.PI;
       lockSlots += `<path d="M ${P(r1,sAng-halbA)} L ${P(r1,sAng+halbA)}`
                 +  ` L ${P(r2,sAng+halbA)} L ${P(r2,sAng-halbA)} Z"/>`;
@@ -4167,7 +4374,7 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
     const fase=Math.min(lasche*0.5, 3);          // 45-Grad-Schnitt an den Ecken
     const pt=(r,dx,dy)=>{ const p=pol(r,aEnd);
       return f2(p[0]+dx)+' '+f2(p[1]+dy); };
-    const Ra=RarmFor(armAngs.length-1) + nahtDT;
+    const Ra=RarmFor(armAngs.length-1);
     // Versatz je Ecke einzeln begrenzen: die innere Ecke wird an der Kante des
     // gegenueberliegenden Arms gekappt, die aeussere bleibt in voller Breite.
     // Aus dem Rechteck wird dabei ein Trapez - nur so weit, wie noetig.
@@ -4277,13 +4484,8 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
     }
     return RarmFor(bi);
   };
-  // Lage am Nahtende (letzter Arm und seine Wiederholungen in der
-  // Ueberlappung): bei "+ Falz" um die Materialstaerke nach aussen, genau wie
-  // ihr Armende und die Nahtzinken (seit v345).
-  const lageDT=(a)=> (nahtDT>0 && a>=lastA-0.01) ? nahtDT : 0;
   if(loecherAn()){
     holePos.forEach(a=>{
-      const dL=lageDT(a);
       const Ra=RforAng(a);
       // Bohrungen gleichmaessig ueber die Auflage DIESES Arms.
       const nH0=(cg&&cg.holesPer)||radii.length||2;
@@ -4292,7 +4494,7 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       for(let k=0;k<nH0;k++){
         const rad = (eigen && isFinite(eigen[k])) ? (rin+eigen[k])
                                                  : (Ra - (Ra-rGreen)*(k+1)/(nH0+1));
-        if(rad>rGreen+0.3 && rad<Ra-0.3){ const p=pol(rad+dL,a);
+        if(rad>rGreen+0.3 && rad<Ra-0.3){ const p=pol(rad,a);
           holes+=`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="${r.toFixed(2)}"/>`; }
       }
     });
@@ -4308,8 +4510,6 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
       const zone=Ra-rGreen;
       const slH=hakenLaengeEff(zone);
       const vsk=hakenVersatz(slH)*sRk;
-      // Hakenschlitze bleiben auch bei "+ Falz" an ihrem Platz (nur Loecher,
-      // Zinken und Armende ruecken nach aussen).
       const stellen=hakenVerteilung(zone, nH).map(d=>rGreen + d + vsk);
       stellen.forEach(rad=>{
       const rA=Math.min(rad+slH/2, Ra-0.6), rI=Math.max(rad-slH/2, rGreen+0.6);
@@ -4334,7 +4534,7 @@ function coneSectorGroup(cg, Ruse, dx, label, forExport, isOuter){
   // noch durch diese hindurch. Sonst endet die blaue Linie am Sektorrand und
   // der Ueberlappungsstreifen bleibt ohne Knicklinie, obwohl er mitgefaltet
   // wird.
-  const RaRechts=RarmFor(armAngs.length-1)+nahtDT, RaLinks=RarmFor(0);
+  const RaRechts=RarmFor(armAngs.length-1), RaLinks=RarmFor(0);
   // Die Knicklinie laeuft als KREIS weiter, auch ueber die Laschen hinweg.
   // Frueher wurde sie dort tangential geradeaus gezogen, also parallel zum
   // Streifen - dann liess sich der Ring nicht mehr einrollen. Der Kreis endet
@@ -4509,19 +4709,6 @@ function buildConeSVG(cg, forExport){
   return `<svg id="coneSvg" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" ${sizeAttr}>${coneSectorGroup(cg, R, 0, '', forExport, false)}</svg>`;
 }
 
-// Innenradius der blauen Faltlinie bei Stern + Randfalz gekruemmt (seit v350).
-// Beim Randfalz "parallel" mindestens Falzbreite + 1 mm, sonst laeuft der
-// Streifen in der Innenecke spitz zusammen statt parallel weiter.
-function innenRadiusRoh(){
-  const v=(typeof sync==='function' && $('innenR')) ? sync('innenR','nInnenR',lastSrc) : 8;
-  return (isNaN(v)||v<=0) ? 8 : v;
-}
-function innenRadius(){
-  let r=innenRadiusRoh();
-  const rf=(typeof randfalzStern==='function') ? randfalzStern() : null;
-  if(rf && rf.art==='parallel') r=Math.max(r, rf.w+1);
-  return r;
-}
 function computeREnd(ang){
   const sorted=[...ang].sort((a,b)=>a-b);
   let minStep=360;
@@ -4538,13 +4725,6 @@ function computeREnd(ang){
   // unabhaengig vom Regler "Abstand Knicklinie" - auch je Knoten im Koerper.
   if(minStep<180-0.01 && typeof sternRandfalzArt==='function' && sternRandfalzArt()==='gefaltet')
     return (state.wid/2)/Math.tan(half);
-  // Gekruemmt (seit v350): die geraden Arme beginnen dort, wo die Rundung mit
-  // dem Innenradius endet. Tangentenpunkt eines Kreises mit Radius R zwischen
-  // zwei Armkanten (Abstand hw von der Achse, halber Zwischenwinkel half):
-  // (hw+R)/tan(half), gemessen entlang der Armachse. 0,3 mm Zugabe, weil die
-  // Rundung sonst an der Knicklinie gekappt wird.
-  if(minStep<180-0.01 && typeof sternRandfalzArt==='function' && sternRandfalzArt()==='kurve')
-    return (state.wid/2 + innenRadius())/Math.tan(half) + 0.3;
   // Der Regler "Abstand Streben" gibt den Spalt zwischen benachbarten Armen an.
   // Abstand 0  -> rEnd 0 -> die blauen Knicklinien treffen sich im Mittelpunkt.
   // Groesserer Abstand schiebt die Knicklinien nach aussen, die Arme ruecken
@@ -4908,10 +5088,6 @@ function armLenMin(){
     const g=L.filter(x=>isFinite(x) && x>0);
     if(g.length) return Math.min(...g);
   }
-  // Beim Stern gilt die Armlaenge des Sterns. Frueher griffen hier nach einem
-  // Wechsel vom Kegel noch dessen gemerkte Masse (seit v347 behoben).
-  if(typeof currentTypeKey==='function' && currentTypeKey()==='star')
-    return (typeof state!=='undefined' && state.len) ? state.len : 26;
   const c=(typeof window!=='undefined' && window.__bodyCone) ? window.__bodyCone : null;
   if(c && Array.isArray(c.armLens) && c.armLens.length){
     const g=c.armLens.filter(x=>isFinite(x) && x>0);
@@ -4947,12 +5123,7 @@ function zapfenAbstandEff(){
   const roh=zapfenAbstand();
   return Math.max(2, Math.min(roh, zapfenAbstandMax()));
 }
-// Standardlage des Schlitzes (seit v347): die halbe Armlaenge.
-function zapfenAbstandStandard(){
-  return Math.max(2, Math.round(armLenMin()/2*10)/10);
-}
 function zapfenAbstand(){
-  if(!window.__zapfenAManuell) return Math.min(zapfenAbstandStandard(), zapfenAbstandMax());
   const v=(typeof sync==='function' && $('zapfenA')) ? sync('zapfenA','nZapfenA',lastSrc) : 8;
   const roh=(isNaN(v)||v<=0) ? 8 : v;
   return Math.min(roh, zapfenAbstandMax());
@@ -4964,8 +5135,8 @@ function zapfenAbstandMax(){
   return zapfenAbstandIdeal();
 }
 function zapfenLaenge(){
-  const v=(typeof sync==='function' && $('zapfenL')) ? sync('zapfenL','nZapfenL',lastSrc) : 5;
-  return (isNaN(v)||v<=0) ? 5 : v;
+  const v=(typeof sync==='function' && $('zapfenL')) ? sync('zapfenL','nZapfenL',lastSrc) : 7;
+  return (isNaN(v)||v<=0) ? 7 : v;
 }
 // Widerhaken als Winkel: wie weit die Flanke seitlich aussteht, bezogen auf
 // die Zapfenlaenge. 0 Grad = gerader Zapfen ohne Haken.
@@ -5119,23 +5290,7 @@ function hakenGroesse(){
   return (isNaN(v)||v<=0) ? 4 : v;
 }
 // Laenge des Schlitzes quer zum Arm (= Breite der Zinke).
-// Zapfenbreite (seit v347): Standard ist die HALBE ARMBREITE. Erst wenn der
-// Regler selbst bedient wurde, gilt sein Wert. Arm und Strebe rufen beide
-// zinkeBreite mit derselben Armbreite auf und passen so weiter zusammen.
-function zinkeBreite(breite){
-  const zb = window.__zapfenBManuell ? zapfenBreite() : Math.max(1, breite/2);
-  return Math.min(zb, Math.max(breite-2.0, 1.5));
-}
-// Armbreite des aktuellen Knotentyps (fuer die Anzeige der Zapfenbreite).
-function aktuelleArmBreite(){
-  const istKegel=(mode==='cone') || (mode==='body' && document.querySelector('#bodyAdapterSeg .on')
-    && document.querySelector('#bodyAdapterSeg .on').dataset.v==='cone');
-  if(istKegel){
-    const v = mode==='body' ? sync('bConeStabW','nBConeStabW',lastSrc) : sync('coneStabW','nConeStabW',lastSrc);
-    return (isFinite(v)&&v>0) ? v : 12;
-  }
-  return (typeof state!=='undefined' && state.wid>0) ? state.wid : 6;
-}
+function zinkeBreite(breite){ return Math.min(zapfenBreite(), Math.max(breite-2.0, 1.5)); }
 // Pfeilkontur am Armende. 'across' quer, 'along' laengs, wie bei rot().
 function pfeilRing(a, rTip, breite, laenge, widerhaken){
   const b=zinkeBreite(breite)/2;
@@ -5174,7 +5329,7 @@ function buildConnector(ang, rEnd){
   // wurde dann GAR NICHT gerundet - auch die Armenden nicht, obwohl die
   // Eckenabrundung eingestellt war. Jetzt bleiben nur Innenecken nahe der
   // Mitte spitz, alles andere wird gerundet.
-  const noRound = state.gap<=0.01 && !(typeof sternGekruemmt==='function' && sternGekruemmt());
+  const noRound = state.gap<=0.01;
   const rRound = Math.min(state.fil, state.wid*0.5, 6);
   const rings=[];
   const kh=kerfHalf();
@@ -5204,7 +5359,7 @@ function buildConnector(ang, rEnd){
       // Gekruemmt: zuerst nur die Innenecken runden (mindestens 1 mm), dann
       // den Randfalz anlegen, zuletzt die Aussenecken runden - so bleibt das
       // Armende ueber den Streifen hinweg gerade.
-      r=roundCorners(ring, 0, {innerR: noRound?0:innenRadius(), rFold:rEnd, spitzeMitte:noRound});
+      r=roundCorners(ring, 0, {innerR: noRound?0:Math.max(1, state.fil), rFold:rEnd, spitzeMitte:noRound});
       const f=sternRandfalz(r, ang, rEnd, rfS, rRound);
       if(f){ r=f.ring.concat([f.ring[0]]); f.falz.forEach(L=>falzS.push(L)); }
       // Gerade Stuecke wieder zusammenfassen, damit die Aussenecken (Armenden,
@@ -6486,6 +6641,99 @@ function joinDetailSVG(){
   const W=px(edge)+20;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${Math.min(700,W).toFixed(0)}" style="max-width:96%;margin-top:6px;">${g}</svg>`;
 }
+// ---- Kurzbeschreibung der Koerper (seit v344) ----------------------------
+// Gruppe + ein Satz je Koerper; die Fakten (Knoten, Streben, Laengen, Typen)
+// werden aus dem berechneten Koerper gezaehlt, damit sie immer stimmen.
+const KOERPER_GRUPPE={
+  tetra:'plat', cube:'plat', octa:'plat', ico:'plat', dodeca:'plat',
+  cubocta:'arch', icosidodeca:'arch',
+  triakisTetra:'cat', tetrakisHexa:'cat', triakisOcta:'cat', pentakisDodeca:'cat', rhombDodeca:'cat', rhombTria:'cat',
+  bipyr3:'delta', bipyr5:'delta', snubDisph:'delta', triaugPrism:'delta', gyroBipyr4:'delta',
+  geo:'geo', dome:'geo',
+  pyramid:'frei', prism:'frei', antiprism:'frei', bipyramid:'frei', box8:'frei',
+  grid:'gitter', octet:'gitter', stl:'eigen'
+};
+const KOERPER_TEXT={
+  // Gruppen
+  g_plat:['Platonisch: alle Kanten, Flächen und Ecken gleich. Der einfachste Einstieg.',
+          'Platonic: all edges, faces and corners identical. The easiest start.'],
+  g_arch:['Archimedisch: alle Kanten gleich lang und alle Ecken gleich, aber zwei Flächenarten.',
+          'Archimedean: all edges equal and all corners identical, but two kinds of faces.'],
+  g_cat: ['Catalan-Körper: alle Flächen gleich und alle Flächenwinkel gleich. Wenige Teilesorten, guter Schritt vor den Kuppeln.',
+          'Catalan solid: all faces identical and all dihedral angles equal. Few part types, a good step before domes.'],
+  g_delta:['Deltaeder: nur gleichseitige Dreiecke, also eine Strebenlänge und immer stabil. Es gibt genau acht konvexe: Tetraeder, Oktaeder, Ikosaeder und diese fünf.',
+           'Deltahedron: only equilateral triangles, so one rod length and always rigid. There are exactly eight convex ones: tetrahedron, octahedron, icosahedron and these five.'],
+  g_geo: ['Geodätisch: Grundkörper unterteilt und auf eine Kugel gedrückt. Höhere Frequenz = runder, aber mehr Längen und Knotentypen.',
+          'Geodesic: base solid subdivided and pushed onto a sphere. Higher frequency = rounder, but more lengths and node types.'],
+  g_frei:['Frei einstellbar: Seitenzahl, Höhe und Maße selbst wählen.',
+          'Freely adjustable: choose sides, height and size yourself.'],
+  g_gitter:['Gitter: wiederholte Zellen für Türme, Regale und Tragwerke.',
+            'Lattice: repeated cells for towers, shelves and frameworks.'],
+  g_eigen:['Eigene Form aus einer STL- oder OBJ-Datei.',
+           'Your own shape from an STL or OBJ file.'],
+  // Einzelne Koerper
+  tetra:['Kleinster Körper, sehr steif.','Smallest solid, very rigid.'],
+  cube:['Quadrate halten nur mit steifen Knoten ihre Form, sonst Diagonalen einbauen.','Squares only keep their shape with stiff nodes, otherwise add diagonals.'],
+  octa:['Nur Dreiecke, stabil.','Only triangles, rigid.'],
+  ico:['Nur Dreiecke, stabil und fast rund. Grundlage der geodätischen Kugeln.','Only triangles, rigid and almost round. Basis of geodesic spheres.'],
+  dodeca:['Fünfecke halten nur mit steifen Knoten ihre Form.','Pentagons only keep their shape with stiff nodes.'],
+  cubocta:['Dreiecke und Quadrate. Jede Ecke ist so weit von der Mitte entfernt wie von ihren Nachbarn (Fuller: „Vektor-Gleichgewicht“).','Triangles and squares. Every corner is as far from the centre as from its neighbours (Fuller: "vector equilibrium").'],
+  icosidodeca:['Dreiecke und Fünfecke, sehr rund, eine Strebenlänge.','Triangles and pentagons, very round, one rod length.'],
+  triakisTetra:['Tetraeder mit einer flachen Pyramide auf jeder Fläche.','Tetrahedron with a flat pyramid on every face.'],
+  tetrakisHexa:['Würfel mit einer flachen Pyramide auf jeder Fläche. Nur Dreiecke, stabil.','Cube with a flat pyramid on every face. Only triangles, rigid.'],
+  triakisOcta:['Oktaeder mit einer flachen Pyramide auf jeder Fläche. Achterknoten an den Ecken.','Octahedron with a flat pyramid on every face. Eight-arm nodes at the corners.'],
+  pentakisDodeca:['Dodekaeder mit flachen Fünferpyramiden. Fast eine Kugel, guter Einstieg vor der 3V-Kuppel.','Dodecahedron with flat five-sided pyramids. Almost a sphere, a good start before the 3V dome.'],
+  rhombDodeca:['Zwölf gleiche Rauten, eine Strebenlänge. Füllt den Raum lückenlos. Rauten halten nur mit steifen Knoten ihre Form.','Twelve identical rhombi, one rod length. Fills space without gaps. Rhombi only keep their shape with stiff nodes.'],
+  rhombTria:['Dreißig gleiche Rauten im Goldenen Schnitt, eine Strebenlänge. Rauten halten nur mit steifen Knoten ihre Form.','Thirty identical golden rhombi, one rod length. Rhombi only keep their shape with stiff nodes.'],
+  bipyr3:['Zwei Tetraeder aufeinander, sechs Dreiecke.','Two tetrahedra stacked, six triangles.'],
+  bipyr5:['Fünfeckring mit zwei Spitzen, zehn Dreiecke.','Pentagon ring with two tips, ten triangles.'],
+  snubDisph:['Zwölf Dreiecke, eine ungewöhnliche Form ohne Ober- und Unterseite.','Twelve triangles, an unusual shape without top or bottom.'],
+  triaugPrism:['Dreiecksprisma mit drei Pyramiden auf den Seiten, vierzehn Dreiecke.','Triangular prism with three pyramids on its sides, fourteen triangles.'],
+  gyroBipyr4:['Quadratisches Antiprisma mit zwei Spitzen, sechzehn Dreiecke.','Square antiprism with two tips, sixteen triangles.'],
+  geo:['Ganze Kugel. Frequenz 1 ist der Grundkörper selbst.','Full sphere. Frequency 1 is the base solid itself.'],
+  dome:['Kuppel. „Kante oben“ gibt bei jeder Frequenz eine Halbkugel mit ebenem Rand, der Oktaeder schon mit „Ecke oben“.','Dome. "Edge on top" gives a hemisphere with a flat rim at every frequency, the octahedron already with "corner on top".'],
+  grid:['Würfelzellen: einfach, aber ohne Diagonalen nicht steif.','Cube cells: simple, but not rigid without diagonals.'],
+  octet:['Tetraeder und Oktaeder abwechselnd: eine Strebenlänge, nur Dreiecke, sehr steif (Bell, Fuller). Felder x/y, Lagen z.','Alternating tetrahedra and octahedra: one rod length, only triangles, very rigid (Bell, Fuller). Cells x/y, layers z.'],
+};
+function fmtMM(x){ return (Math.round(x*10)/10).toFixed(1); }
+function koerperKantenLaengen(body){
+  const L=[];
+  body.edges.forEach(([a,b])=>{
+    const p=body.verts[a], q=body.verts[b];
+    const l=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+    if(!L.some(x=>Math.abs(x-l)<0.05)) L.push(l);
+  });
+  return L.sort((a,b)=>a-b);
+}
+// Flaechen pruefen: ist jede Flaeche ein Dreieck? Ueber die Maxwell-Zaehlung
+// fuer geschlossene konvexe Koerper (nur Dreiecke <=> Kanten = 3*Ecken - 6).
+function koerperNurDreiecke(key, body){
+  const g=KOERPER_GRUPPE[key];
+  if(g==='delta') return true;
+  if(key==='octet') return true;
+  if(key==='dome'||key==='grid'||key==='stl'||key==='box8') return null;
+  return body.edges.length===3*body.verts.length-6;
+}
+function koerperInfoZeigen(key, body){
+  const el=$('bodyInfo'); if(!el) return;
+  const EN=(typeof curLang!=='undefined'&&curLang==='en'); const L=EN?1:0;
+  const g=KOERPER_GRUPPE[key]||'eigen';
+  const t=x=>(KOERPER_TEXT[x]||['',''])[L];
+  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const kl=koerperKantenLaengen(body);
+  const typen=new Set(body.labels).size;
+  const dr=koerperNurDreiecke(key, body);
+  const f=[];
+  f.push(`<span>${body.verts.length} ${EN?'nodes':'Knoten'}</span>`);
+  f.push(`<span>${body.edges.length} ${EN?'rods':'Streben'}</span>`);
+  f.push(`<span class="${kl.length===1?'gut':''}">${kl.length===1?(EN?'1 rod length':'1 Strebenlänge'):(kl.length+' '+(EN?'rod lengths':'Strebenlängen'))}</span>`);
+  f.push(`<span class="${typen===1?'gut':''}">${typen===1?(EN?'1 node type':'1 Knotentyp'):(typen+' '+(EN?'node types':'Knotentypen'))}</span>`);
+  if(dr===true)  f.push(`<span class="gut">${EN?'only triangles: rigid':'nur Dreiecke: stabil'}</span>`);
+  if(dr===false) f.push(`<span class="acht">${EN?'not only triangles: needs stiff nodes':'nicht nur Dreiecke: steife Knoten nötig'}</span>`);
+  const gt=t('g_'+g), dp=gt.indexOf(': ');
+  const kopf = dp>0 ? `<b>${esc(gt.slice(0,dp))}:</b> ${esc(gt.slice(dp+2))}` : esc(gt);
+  el.innerHTML=`${kopf}${t(key)?' '+esc(t(key)):''}<div class="bi-fakten">${f.join('')}</div>`;
+}
 function renderBody(){
   window.__taillenR=Infinity;   // engste Taillenstelle je Neuzeichnung sammeln
   window.__armAngepasst=false; window.__armKanteMin=undefined;
@@ -6716,8 +6964,15 @@ function renderBody(){
   } else if(key==='box8'){
     $('info').textContent=`${$('bodySel').selectedOptions[0].text} · ${body.edges.length} ${EN2?'rods':'Streben'} · ${$('nBoxL').value}×${$('nBoxB').value}×${$('nBoxH').value} mm · ${typeTxt}${dblTxt}${clampTxt}`;
   } else {
-    $('info').textContent=`${$('bodySel').selectedOptions[0].text} · ${body.edges.length} ${EN2?'rods at':'Streben à'} ${edgeLen} mm · ${typeTxt}${dblTxt}${clampTxt}`;
+    // Mehrere Kantenlaengen: den Bereich nennen statt nur der eingestellten.
+    const kl=koerperKantenLaengen(body);
+    const lenTxt = kl.length>1
+      ? (EN2?`${body.edges.length} rods, ${kl.length} lengths ${fmtMM(kl[0])}–${fmtMM(kl[kl.length-1])} mm`
+            :`${body.edges.length} Streben, ${kl.length} Längen ${fmtMM(kl[0])}–${fmtMM(kl[kl.length-1])} mm`)
+      : `${body.edges.length} ${EN2?'rods at':'Streben à'} ${edgeLen} mm`;
+    $('info').textContent=`${$('bodySel').selectedOptions[0].text} · ${lenTxt} · ${typeTxt}${dblTxt}${clampTxt}`;
   }
+  try{ koerperInfoZeigen(key, body); }catch(e){}
   // Taillen-Warnung (Kegel): kommt die Taille dem Mittelloch zu nahe, bleibt
   // kaum Material stehen. Wird zusammen mit der Sattelpunkt-Warnung gezeigt.
   (function(){
@@ -7542,79 +7797,7 @@ function farbebenen(){
   document.querySelectorAll('#svgHost svg, svg#sheetSvg, svg#staebeSvg, svg#adapterSvg, svg#coneSvg')
     .forEach(svg=>{ try{ fuellungAbtrennen(svg); farbebenenSortieren(svg); }catch(e){} });
 }
-// Bei Randfalz "gekruemmt" gibt es keine Knicklinien mehr. Der Regler nGap
-// bestimmt dann, wo die Rundung zwischen zwei Armen in die Armkante uebergeht
-// (seit v345, Name seit v349) - Beschriftung anpassen, Knopf "berühren sich" ausblenden.
-function gapBeschriftung(){
-  // Seit v350: bei Stern + "gefaltet" oder "gekruemmt" gibt es keinen
-  // einstellbaren Knicklinien-Abstand. Gefaltet: die Knicklinien beruehren
-  // sich automatisch. Gekruemmt: stattdessen der Innenradius.
-  const art=(typeof sternRandfalzArt==='function') ? sternRandfalzArt() : 'linie';
-  const sternJetzt=(typeof currentTypeKey==='function') && currentTypeKey()==='star';
-  document.body.classList.toggle('gapAus', sternJetzt && (art==='gefaltet' || art==='kurve'));
-  document.body.classList.toggle('mitInnenR', sternJetzt && art==='kurve');
-  const nf=$('nGap'); const lab=nf && nf.closest('label');
-  const tn=lab ? [...lab.childNodes].find(n=>n.nodeType===3 && n.nodeValue.trim()) : null;
-  const de='Abstand Knicklinie (blau) ';
-  if(tn){ tn.__de=de; tn.nodeValue=(curLang==='en' && I18N[de]!==undefined) ? I18N[de] : de; }
-  const gt=$('gapTouch'); if(gt) gt.style.display='';
-  const hw=$('innenRHinweis');
-  if(hw){
-    const rf=(typeof randfalzStern==='function') ? randfalzStern() : null;
-    const roh=innenRadiusRoh(), eff=innenRadius();
-    const zeig = sternJetzt && art==='kurve' && eff>roh+0.01;
-    hw.style.display = zeig ? 'block' : 'none';
-    if(zeig) hw.textContent = (curLang==='en')
-      ? `For a parallel flange the radius must be larger than the flange width (${rf.w} mm). Used: ${eff} mm.`
-      : `Für einen parallelen Randfalz muss der Radius größer sein als die Randfalz-Breite (${rf.w} mm). Verwendet: ${eff} mm.`;
-  }
-}
-// Koerper ohne Streben (seit v345): die Armlaenge ergibt sich aus der
-// Kantenlaenge (und der Ueberlappung). Der Regler ist gesperrt - darunter
-// steht jetzt, warum, und wie man die Armlaenge trotzdem aendert.
-function armLenHinweis(){
-  const box=$('armLenInfo'), nl=$('nLen'); if(!box||!nl) return;
-  const grp=$('grpArmLen');
-  const zeigen = nl.disabled && grp && grp.style.display!=='none';
-  box.style.display = zeigen ? 'block' : 'none';
-  if(!zeigen) return;
-  const EN=(curLang==='en');
-  const ov=$('nArmOv') ? (parseFloat($('nArmOv').value)||0) : 0;
-  box.innerHTML = EN
-    ? `Without rods the arms of two nodes form the edge together, so the arm length follows from the <a href="#" id="armLenZurKante">edge length</a>${ov>0.05?' and the arm overlap':''}. To change it, set the edge length.`
-    : `Ohne Streben bilden die Arme zweier Knoten gemeinsam die Kante. Die Armlänge ergibt sich deshalb aus der <a href="#" id="armLenZurKante">Kantenlänge</a>${ov>0.05?' und der Überlappung':''}. Zum Ändern die Kantenlänge einstellen.`;
-  const a=$('armLenZurKante');
-  if(a) a.onclick=(ev)=>{ ev.preventDefault(); kanteHervorheben(); };
-}
-function kanteHervorheben(){
-  const e=$('nEdge'); if(!e) return;
-  try{ e.scrollIntoView({block:'center', behavior:'smooth'}); }catch(x){}
-  const g=e.closest('.grp')||e.parentNode;
-  g.style.transition='background-color .2s'; g.style.backgroundColor='rgba(255,200,0,.35)'; g.style.borderRadius='6px';
-  setTimeout(()=>{ g.style.backgroundColor=''; }, 1400);
-  setTimeout(()=>{ try{ e.focus(); e.select(); }catch(x){} }, 350);
-}
-// Zapfen-Regler zeigen die automatischen Werte (seit v347): Breite = halbe
-// Armbreite, Abstand Zapfen-Schlitz = halbe Armlaenge - solange nicht selbst
-// eingestellt. Laeuft bei jedem Neuzeichnen, damit die Anzeige der Armbreite
-// bzw. Armlaenge folgt.
-function zapfenAnzeige(){
-  if(typeof zinkenAn!=='function' || !zinkenAn()) return;
-  const sb=$('zapfenB'), nb=$('nZapfenB');
-  if(sb && nb && !window.__zapfenBManuell){
-    const b=aktuelleArmBreite(); const w=Math.round(Math.min(b/2, Math.max(b-2,1.5))*10)/10;
-    if(document.activeElement!==nb) { nb.value=w; sb.value=w; }
-  }
-  const sa=$('zapfenA'), na=$('nZapfenA');
-  if(sa && na && !window.__zapfenAManuell){
-    const v=Math.round(zapfenAbstand()*10)/10;
-    if(document.activeElement!==na) { na.value=v; sa.value=v; }
-  }
-}
 function render(){
-  try{ gapBeschriftung(); }catch(e){}
-  try{ setTimeout(armLenHinweis,0); }catch(e){}
-  try{ setTimeout(zapfenAnzeige,0); }catch(e){}
   if(typeof kegelArmbreiteNachfuehren==='function') kegelArmbreiteNachfuehren();
   renderIntern();
   try{ hakenHoeheAnzeigen(); }catch(e){}
@@ -9691,7 +9874,7 @@ function buildStaebeSVG(forExport){
     // Automatische Werte (Strebenbreite, Hakenhoehe, Schlitzabstand,
     // Ueberlappung) folgen nach dem Zuruecksetzen wieder ihren Bezugsgroessen.
     const autoFlags=['__strebBManuell','__hakenHManuell','__zapfenAManuell','__ovManuell',
-     '__ovManuellBody','__coneStabWManuell','__strebBZManuell','__matArmZManuell','__zapfenBManuell'];
+     '__ovManuellBody','__coneStabWManuell','__strebBZManuell','__matArmZManuell'];
     autoFlags.forEach(k=>{ window[k]=false; });
     einstellungSetzen(werksEinstellung);
     autoFlags.forEach(k=>{ window[k]=false; });
@@ -9850,7 +10033,7 @@ $('bodySel').addEventListener('change',()=>{ setTimeout(()=>{ if(typeof renderAn
   $('prismControls').style.display = v==='prism'?'block':'none';
   $('antiControls').style.display  = v==='antiprism'?'block':'none';
   $('bipyrControls').style.display = v==='bipyramid'?'block':'none';
-  $('gridControls').style.display  = v==='grid'?'block':'none';
+  $('gridControls').style.display  = (v==='grid'||v==='octet')?'block':'none';
   $('pyrControls').style.display   = v==='pyramid'?'block':'none';
   $('box8Controls').style.display  = v==='box8'?'block':'none';
   $('stlControls').style.display   = v==='stl'?'block':'none';
@@ -9858,6 +10041,16 @@ $('bodySel').addEventListener('change',()=>{ setTimeout(()=>{ if(typeof renderAn
   const stlFit = v==='stl' && document.querySelector('#stlScaleSeg .on') && document.querySelector('#stlScaleSeg .on').dataset.v==='fit';
   $('grpEdgeWrap').style.display = (v==='box8' || (v==='stl' && !stlFit))?'none':'block';
   render();
+});
+
+// Grundkoerper und Lage der geodaetischen Kugel/Kuppel (seit v344)
+['geoBasisSeg','domeBasisSeg','domeLageSeg'].forEach(id=>{
+  document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    render();
+    setTimeout(()=>{ if(typeof renderAndFit==='function') renderAndFit(); },0);
+  }));
 });
 
 // STL-Datei einlesen
@@ -10090,8 +10283,7 @@ document.querySelectorAll('#joinModeSeg button').forEach(b=>b.addEventListener('
 // Staebe-SVG ergibt nur im Koerpermodus Sinn (ein Einzelverbinder hat keine
 // Stabliste), und nicht bei "direkt gesteckt".
 function updateJoinExportVis(){
-  // Seit v348 auch im Einzelmodus: dort gibt es den Umschalter ebenfalls.
-  const direct = !!(document.querySelector('#joinSeg .on') && document.querySelector('#joinSeg .on').dataset.v==='direct');
+  const direct = mode==='body' && document.querySelector('#joinSeg .on') && document.querySelector('#joinSeg .on').dataset.v==='direct';
   const anyBall = mode==='ball3d' || (mode==='body' && document.querySelector('#bodyAdapterSeg .on') && document.querySelector('#bodyAdapterSeg .on').dataset.v==='ball3d');
   // Staebe-Vorlage: in Einzel- und Koerpermodus (Stern/Kegel), aber nicht beim
   // Knotenpunkt und nicht bei "direkt gesteckt" (dort gibt es keine Staebe).
@@ -10508,8 +10700,7 @@ function updateMovedGroupVis(){
   // "ohne Streben" gibt es nur im Koerpermodus; der Umschalter behaelt aber
   // seinen Stand, wenn man zum Einzelverbinder zurueckwechselt.
   const jsS=document.querySelector('#joinSeg .on');
-  // Seit v348 gilt "ohne Streben" auch im Einzelmodus.
-  const mitStreben = !(jsS && jsS.dataset.v==='direct');
+  const mitStreben = mode!=='body' || !(jsS && jsS.dataset.v==='direct');
   const jsB=document.querySelector('#joinSeg .on');
   const ballOhne = ballNow && jsB && jsB.dataset.v==='direct';
   if($('grpStab')) $('grpStab').style.display =
@@ -10608,8 +10799,7 @@ function applyMode(){
   if(!inBody && !inBall) $('grpGap').style.display='block';
   $('grpVerteilung').style.display = (inBody||inBall)?'none':'block';
   { const jsC=document.querySelector('#joinSeg .on');
-    // Ohne Streben (seit v348 auch im Einzelmodus) keine Strebenlaenge.
-    $('grpStab').style.display = (inBody || (jsC && jsC.dataset.v==='direct'))?'none':'block'; }
+    $('grpStab').style.display = (inBody || (inBall && jsC && jsC.dataset.v==='direct'))?'none':'block'; }
   if(inBody) $('customWrap').style.display='none';
   if($('grpTilt')) $('grpTilt').style.display = (inBody||inBall)?'none':'block';
   if($('grpKerf')) $('grpKerf').style.display = inBall?'none':'block';
@@ -11470,14 +11660,8 @@ function updateLockOpt(){
     // vorbelegt bleibt die ideale Lage knapp vor der Knicklinie.
     const maxA=Math.max(ideal, Math.floor(zapfenAbstandMax()*10)/10);
     sl.max=nf.max=maxA;
-    if(!window.__zapfenAManuell){ sl.value=nf.value=Math.min(maxA, zapfenAbstandStandard()); }
+    if(!window.__zapfenAManuell){ sl.value=nf.value=ideal; }
     else if(parseFloat(nf.value)>maxA){ sl.value=nf.value=maxA; }
-  })();
-  // Zapfenbreite anzeigen: halbe Armbreite, solange nicht selbst eingestellt.
-  (function(){
-    const sl=$('zapfenB'), nf=$('nZapfenB'); if(!sl||!nf||window.__zapfenBManuell) return;
-    try{ const b=aktuelleArmBreite(); const w=Math.min(b/2, Math.max(b-2,1.5));
-      sl.value=nf.value=Math.round(w*10)/10; }catch(e){}
   })();
   document.body.classList.toggle('ohneLoecher', !loecherAn());
   (function(){
@@ -11542,7 +11726,7 @@ function updateLockOpt(){
   (function(){
     const j=document.querySelector('#joinSeg .on');
     // "ohne Streben" gilt nur im Koerpermodus (siehe auch grpStab/matWrap).
-    document.body.classList.toggle('ohneStreben', !!(j && j.dataset.v==='direct'));
+    document.body.classList.toggle('ohneStreben', mode==='body' && !!(j && j.dataset.v==='direct'));
     // Bei ueberlappenden Armen sitzen die Schlitze symmetrisch zur
     // Kantenmitte; eine Hakenrichtung gibt es dort nicht.
     (function(){
@@ -11658,21 +11842,15 @@ function updateLockOpt(){
     // Verbindungsarten und gehoeren als Punkt der Konstruktion nach oben,
     // nicht erst wenn eine bestimmte Verbindungsart das noetig macht.
     const jsMat=document.querySelector('#joinSeg .on');
-    const mitStrebenMat = !(jsMat && jsMat.dataset.v==='direct');
-    const kegelJetzt = (mode==='cone') || (mode==='body' && document.querySelector('#bodyAdapterSeg .on')
-      && document.querySelector('#bodyAdapterSeg .on').dataset.v==='cone');
-    const falzV=(document.querySelector(mode==='body' ? '#bConeFoldSeg .on' : '#coneFoldSeg .on')||{dataset:{}}).dataset.v;
-    zeig('matWrap', brauchtStreb || mitStrebenMat || (kegelJetzt && falzV==='weld'));
+    const mitStrebenMat = mode!=='body' || !(jsMat && jsMat.dataset.v==='direct');
+    zeig('matWrap', brauchtStreb || mitStrebenMat);
     // Die VERBINDER-Staerke wird nur fuer Zapfen und Haken gebraucht. Die
     // STREBEN-Staerke zusaetzlich fuer Kegelnaht und Doppellage, weil sie dort
     // den Abstand zwischen Innen- und Aussenschale bestimmt.
-    // Seit v348 auch fuer die Kegelnaht (Schlitzbreite) und bei "+ Falz"
-    // (Versatz der oberen Lage um die Materialstaerke).
-    const brauchtKnoten = brauchtVerb || (kegelJetzt && (lockAktiv('naht') || falzV==='weld'));
     ['mat','nMat'].forEach(id=>{ const e=document.getElementById(id); if(!e) return;
-      const lab=e.closest('label'); if(lab) lab.style.display = brauchtKnoten?'':'none';
-      if(e.type==='range') e.style.display = brauchtKnoten?'':'none';
-      const hb=lab?lab.querySelector('.help-btn'):null; if(hb) hb.style.display = brauchtKnoten?'':'none';
+      const lab=e.closest('label'); if(lab) lab.style.display = brauchtVerb?'':'none';
+      if(e.type==='range') e.style.display = brauchtVerb?'':'none';
+      const hb=lab?lab.querySelector('.help-btn'):null; if(hb) hb.style.display = brauchtVerb?'':'none';
     });
     // Ohne Streben gibt es keine Strebendicke, die noch irgendwo eingeht: die
     // Schlitze nehmen dann Verbinderarme bzw. Hakenklammern auf, also
@@ -11692,7 +11870,7 @@ function updateLockOpt(){
   // die Breite folgte still der Armbreite, ohne dass man sie aendern konnte.
   (function(){
     const jsB=document.querySelector('#joinSeg .on');
-    const mitStrebenB = !(jsB && jsB.dataset.v==='direct');
+    const mitStrebenB = mode!=='body' || !(jsB && jsB.dataset.v==='direct');
     ['strebB','nStrebB'].forEach(id=>{
       const e=document.getElementById(id); if(!e) return;
       const lab=e.closest('label');
@@ -11714,7 +11892,7 @@ function updateLockOpt(){
     // Haken + Zapfen: Wahl getrennt/kombiniert und bei "getrennt" eigene
     // Regler fuer die Zapfenstreben (seit v326).
     const jsS=document.querySelector('#joinSeg .on');
-    const mitStr = !(jsS && jsS.dataset.v==='direct');
+    const mitStr = mode!=='body' || !(jsS && jsS.dataset.v==='direct');
     const beide = hakenAn() && zinkenAn() && mitStr;
     const getr = beide && strebModus()==='getrennt';
     if($('grpStrebModus')) $('grpStrebModus').style.display = beide ? '' : 'none';
@@ -11813,7 +11991,6 @@ document.querySelectorAll('#stabLenSeg button').forEach(b=>b.addEventListener('c
   render();
 }));
 if($('stabLens')) $('stabLens').addEventListener('input',()=>render());
-if($('grpArmLen')) $('grpArmLen').addEventListener('pointerdown',()=>{ if($('nLen') && $('nLen').disabled) kanteHervorheben(); });
 document.querySelectorAll('#knickArtSeg button, #randfalzSeg button, #randfalzSternSeg button').forEach(b=>b.addEventListener('click',()=>{
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
@@ -11821,7 +11998,7 @@ document.querySelectorAll('#knickArtSeg button, #randfalzSeg button, #randfalzSt
   render();
   try{ randfalzPlatzieren(); }catch(e){}
 }));
-[['randfalzW','nRandfalzW'],['randfalzE','nRandfalzE'],['innenR','nInnenR']].forEach(([sid,nid])=>{
+[['randfalzW','nRandfalzW'],['randfalzE','nRandfalzE']].forEach(([sid,nid])=>{
   const sl=$(sid), nf=$(nid); if(!sl||!nf) return;
   sl.addEventListener('input',()=>{ nf.value=sl.value; lastSrc=sid; render(); });
   nf.addEventListener('input',()=>{ const v=parseFloat(nf.value);
@@ -12005,8 +12182,6 @@ function setOvUnit(v){
 document.querySelectorAll('.ovUnit button').forEach(b=>b.addEventListener('click',()=>setOvUnit(b.dataset.v)));
 ['zapfenA','nZapfenA'].forEach(id=>{ const e=$(id); if(e)
   e.addEventListener('input',()=>{ window.__zapfenAManuell=true; }, true); });
-['zapfenB','nZapfenB'].forEach(id=>{ const e=$(id); if(e)
-  e.addEventListener('input',()=>{ window.__zapfenBManuell=true; }, true); });
 document.querySelectorAll('#lenSeg button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#lenSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
@@ -12419,7 +12594,7 @@ const I18N = {
   'STL-Datei':'STL file','Datei (STL oder OBJ)':'File (STL or OBJ)','wie im Modell':'as in the model','Kanten ':'Edges ',  'rund':'round','Faltung ab Strebenende ':'Folding from rod end ','Strebenprofil ':'Rod profile ','flach':'flat','Dreieck':'Triangle','Profilhöhe ':'Profile height ','Klebelasche ':'Glue tab ',
   'help_profil':'Only for thin, foldable materials such as paper, card or foil: the free middle part of the rod is folded into a profile, which makes it many times stiffer. The ends resting on the node arm stay flat - holes and pegs work as before. Fold lines are blue.\n\nL: one edge is folded up. U: both edges. Triangle: one side face above and one below the rod, closed with a glue tab or push-fit, the stiffest, also against twisting. Round: the rod is rolled into a tube, for materials that roll but do not fold. The profile height is then the diameter.\n\nSquare: closed rectangular tube, the lid gets the same holes as the rod.\n\nPush-fit: instead of the glue tab, straight teeth as on the cone seam. They are folded at their base, pushed from the inside through the slots on the opposite side and folded over behind. Tooth length 0 = automatic.\n\nDouble layer: L, square and round. The profile lies between the two shells over its full length; its height sets the shell spacing.\n\n3D node: flat means a ready-made rod or tube. Triangle, square and round are folded or rolled from a sheet. The sizes follow from the diameter: with holes the profile fits into the hole from outside, with pegs it fits over the peg from inside. The sheet thickness is included. Teeth and slits stay out of the part that goes into the node. With the rectangular profile only square (width × height) is available.\n\nWith hooks, L and U are available: L folds over the top edge of the upright rod, the node stays the same. U has two hooked walls with a web between them; the node gets two slots per position, web width apart.\n\nFolding from rod end: 0 = full length. To keep holes or pegs free, enter the bearing length on the arm. Chamfer: angle of the side faces at the ends, 90 degrees = square.',
   'Abschrägung ':'Chamfer ','Abstand der Schalen ':'Shell spacing ','Strebenlängen ':'Rod lengths ',
-  help_stablen:'All equal: every rod has the rod length above. Per arm: one length per arm, comma-separated, in the same order as the arms (S1, S2, ...). Missing values use the rod length above. If the arm lengths differ per arm, each rod gets the holes or slots matching ITS arm.','Knick ':'Bend ','Knicklinie':'Fold line','gekrümmte Fläche':'curved surface','gefaltet':'folded','gekrümmt':'curved','Randfalz ':'Edge flange ','Randfalz-Form ':'Flange shape ','parallel':'parallel','bis zum Rand':'to the edge','Randfalz-Breite ':'Flange width ','Endabstand ':'End distance ',
+  help_stablen:'All equal: every rod has the rod length above. Per arm: one length per arm, comma-separated, in the same order as the arms (S1, S2, ...). Missing values use the rod length above. If the arm lengths differ per arm, each rod gets the holes or slots matching ITS arm.','Knick ':'Bend ','Knicklinie':'Fold line','gekrümmte Fläche':'curved surface','gefaltet':'folded','gekrümmt':'curved','Randfalz ':'Edge flange ','parallel':'parallel','bis zum Rand':'to the edge','Randfalz-Breite ':'Flange width ','Endabstand ':'End distance ',
   help_knickart:'None: the arms are bent straight at the blue fold lines as before.\n\nFolded: on each side of every arm a strip is added outside, from the fold line to the end of the arm, cut straight there, and folded over at the arm edge. Between two arms the strips stay connected and are folded along the angle bisector. The fold lines stay and touch automatically.\n\nCurved: no fold lines. The edge flange also runs around the rounded inner corners. Because the crease is curved there, the whole star bends when folding - so the arms tilt without a sharp fold. Parallel: the strip keeps the same width everywhere and is cut straight at the arm end. To the edge: the cut edge runs as a curve from arm to arm, starts parallel to the arm and passes through the point at the set distance in the gap. Tilts up to about 25 to 30 degrees per arm are easy to build (domes, dodecahedron, icosahedron); for steeper corners use "none" or "folded".',
   help_randfalz:'An additional strip along the side edges that is folded over at the blue line. The set arm width stays unchanged: the red cut edge moves outwards, the previous edge becomes the fold line.\n\nParallel: the strip runs at full width to the end of the arm and is cut straight there - the arms become U-channels, good for U, square and round rods.\n\nTo the edge: the strip tapers out before the arm end, the fold line meets the cut edge there. End distance = how far before the arm end.','Materialstärke Blatt ':'Sheet thickness ','Vierkant':'Square','Verschluss':'Closure','Klebelasche':'Glue tab','steckbar':'push-fit','Anzahl Zähne ':'Number of teeth ','Stegbreite ':'Web width ',
   'Breite Zapfenstreben ':'Tab rod width ','Breite Hakenstreben ':'Hook rod width ',
@@ -12443,7 +12618,7 @@ const I18N = {
   'Anzahl Arme ':'Number of arms ','Armlänge ':'Arm length ','Armbreite ':'Arm width ',
   'Strebenlänge ':'Rod length ','Breite ':'Width ','Anzahl Streben ':'Number of rods ',
   'Breite B ':'Width B ',
-  'Abstand Knicklinie (blau) ':'Fold line spacing (blue) ','Innenradius (blau) ':'Inner radius (blue) ','Löcher pro Arm ':'Holes per arm ','Lochverteilung':'Hole layout',
+  'Abstand Knicklinie (blau) ':'Fold line spacing (blue) ','Löcher pro Arm ':'Holes per arm ','Lochverteilung':'Hole layout',
   'Lochabstand ':'Hole spacing ','1. Loch ab Knicklinie ':'1st hole from fold ',
   'Bausystem-Vorlage ':'Building system preset ',
   'help_brickpreset':'Sets hole spacing and hole diameter to match the chosen building system. As soon as you change a value yourself, the selection switches to "free". Check the rod diameter on the real brick, since the press fit depends on tenths of a millimeter.',
@@ -12486,6 +12661,21 @@ const I18N = {
   '8-Ecken-Körper (L/B/H + Winkel)':'8-corner body (L/W/H + angle)','Prisma (einstellbar)':'Prism (adjustable)',
   'Antiprisma (einstellbar)':'Antiprism (adjustable)','Bipyramide / Doppelpyramide':'Bipyramid / double pyramid',
   'Raumgitter (Felder x/y/z)':'Space grid (cells x/y/z)',
+  // seit v344: Koerpergruppen und neue Koerper
+  '3. Platonische Körper':'3. Platonic solids','5. Archimedische Körper':'5. Archimedean solids','6. Catalan-Körper':'6. Catalan solids',
+  '7. Deltaeder (nur gleichseitige Dreiecke)':'7. Deltahedra (equilateral triangles only)','4. Kugeln und Kuppeln':'4. Spheres and domes',
+  '2. Prismen und Pyramiden (einstellbar)':'2. Prisms and pyramids (adjustable)','8. Gitter und Tragwerke':'8. Lattices and frameworks','1. Eigene Form':'1. Own shape',
+  'Kuboktaeder (12 Ecken)':'Cuboctahedron (12 corners)','Ikosidodekaeder (30 Ecken)':'Icosidodecahedron (30 corners)',
+  'Triakis-Tetraeder (8 Ecken)':'Triakis tetrahedron (8 corners)','Tetrakis-Hexaeder (14 Ecken)':'Tetrakis hexahedron (14 corners)',
+  'Triakis-Oktaeder (14 Ecken)':'Triakis octahedron (14 corners)','Pentakis-Dodekaeder (32 Ecken)':'Pentakis dodecahedron (32 corners)',
+  'Rhombendodekaeder (14 Ecken)':'Rhombic dodecahedron (14 corners)','Rhombentriakontaeder (32 Ecken)':'Rhombic triacontahedron (32 corners)',
+  'Dreieck-Doppelpyramide (5 Ecken)':'Triangular bipyramid (5 corners)','Fünfeck-Doppelpyramide (7 Ecken)':'Pentagonal bipyramid (7 corners)',
+  'Snub-Disphenoid (8 Ecken)':'Snub disphenoid (8 corners)','Dreifach erweitertes Dreiecksprisma (9 Ecken)':'Triaugmented triangular prism (9 corners)',
+  'Verdrehte Quadrat-Doppelpyramide (10 Ecken)':'Gyroelongated square bipyramid (10 corners)',
+  'Oktett-Fachwerk (Felder x/y, Lagen z)':'Octet truss (cells x/y, layers z)',
+  'Grundkörper':'Base solid','Ikosaeder':'Icosahedron','Oktaeder':'Octahedron',
+  'Oben liegt ':'On top ','Oben liegt':'On top','Ecke':'Corner','Kante':'Edge','Fläche':'Face',
+  help_domelage:'How the sphere is turned before cutting. Corner on top (as before): the rim follows the existing rods. With the icosahedron this gives a hemisphere at even frequencies, a slightly lower dome at odd ones (3V, 5V). Edge on top: the cut lies exactly at the equator, so a hemisphere at every frequency. Rods crossing the cut end at the ground as short foot rods. With corner on top the octahedron has a flat equator at every frequency without shortened rods.',
   'Höhe ':'Height ','Felder X ':'Cells X ','Felder Y ':'Cells Y ','Felder Z ':'Cells Z ',
   'STL importieren':'Import STL','Datei importieren (STL/OBJ)':'Import file (STL/OBJ)',
   'Ikosaeder-Ecke (5 Streben, fehlt 60°)':'Icosahedron corner (5 rods, 60° missing)',
@@ -12503,7 +12693,6 @@ const I18N = {
   'Sternknoten · 2D':'Star node · 2D','Kegelecke · Abwicklung':'Cone corner · unrolled',
   'Körper · Knotensatz + Schnittliste':'Body · node set + cut list',
   'help_weld':'Connecting tab: an extra inner strip of this width is added to both shells. The previous inner edge becomes the green fold line; the strip is folded over so inner and outer shell can be glued/riveted flat together.',
-  'help_innenr':'Radius of the blue fold line in the inner corners between two arms. The straight arms begin where the rounding ends, so with a larger radius they move outwards. With the edge flange "parallel" the radius must be larger than the flange width, otherwise the strip cannot follow the rounding. It is then raised automatically.',
   'help_gap':'Spacing 0 = the blue fold lines meet at the center (rods converge to a point). Larger spacing pushes the rods apart. The button sets the value so the rods just touch without the fold lines crossing.',
   'help_holespacing':'Fixed spacing: hole centers sit at exactly equal spacing along the arm, measured from the fold line outward. For Lego e.g. 8 mm. If a hole lands beyond the arm length, the arm is too short – increase arm length or reduce spacing.',
   'help_double':'Double node: the rod is clamped between an inner and an outer plate. The two plates keep the same distance everywhere: the rod width with hook joints (the rod stands on edge), otherwise the rod material thickness. Because the rods are tilted, the fold line of the outer plate sits further out than the inner one, by distance times tan(half the rod tilt). "both" lays inner and outer plate side by side for cutting.',
@@ -12709,12 +12898,6 @@ function randfalzPlatzieren(){
   const kurve = sArt==='kurve';
   if($('knickArtWrap')) $('knickArtWrap').style.display = stern ? '' : 'none';
   if($('randfalzArtWrap')) $('randfalzArtWrap').style.display = (!stern || kurve) ? '' : 'none';
-  // Beschriftung (seit v345): beim Stern steht darueber schon "Randfalz",
-  // hier geht es nur noch um die Form. Beim Kegel ist es der einzige Schalter.
-  { const lab=$('randfalzArtWrap') && $('randfalzArtWrap').querySelector('label');
-    const tn=lab ? [...lab.childNodes].find(n=>n.nodeType===3 && n.nodeValue.trim()) : null;
-    if(tn){ const de = stern ? 'Randfalz-Form ' : 'Randfalz ';
-      tn.__de=de; tn.nodeValue=(curLang==='en' && I18N[de]!==undefined) ? I18N[de] : de; } }
   // Beim Stern gibt es den Randfalz nur mit gekruemmter Flaeche, dort mit
   // eigenem Umschalter ohne "aus".
   if($('randfalzSeg')) $('randfalzSeg').style.display = stern ? 'none' : '';
@@ -12901,50 +13084,6 @@ if(typeof updateLockOpt==='function') updateLockOpt();
 updateTypeColor();
 updateZoomVis();
 render();
-</script>
-<script>
-/* Besuchszaehler (seit v344). Speichert in der Supabase-Datenbank der
-   Galerie nur Datum und zwei Zahlen: keine IP, keine Cookies, keine Kennung.
-   Zaehlt nur auf knoti.at bzw. im Web, nicht offline (file://) oder lokal.
-   https://knoti.at/?zaehler      -> Betreiber-Browser: Anzeige an, eigene Besuche nicht zaehlen
-   https://knoti.at/?zaehler=aus  -> wieder normal */
-(function(){
-  const URL_DB='https://kqdijnjmtrjuawopuvda.supabase.co/rest/v1/rpc/';
-  const KEY='sb_publishable_R5j9MVCL58s0qQf-DoeaUw_7bWcNn2S';
-  const SEITE='werkzeug';
-  const kopf={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
-  const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
-  const ss=(k,v)=>{ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } };
-  if(!/^https?:$/.test(location.protocol)) return;
-  if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
-  // Betreiber-Schalter ueber ?zaehler, danach aus der Adresse entfernen
-  try{
-    const p=new URLSearchParams(location.search);
-    if(p.has('zaehler')){
-      if(p.get('zaehler')==='aus') ls('knoti_betreiber',null); else ls('knoti_betreiber','1');
-      p.delete('zaehler');
-      const q=p.toString();
-      history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
-    }
-  }catch(e){}
-  const betreiber=ls('knoti_betreiber')==='1';
-  const rpc=(f,body)=>fetch(URL_DB+f,{method:'POST',headers:kopf,body:JSON.stringify(body),keepalive:true});
-  if(!betreiber && !ss('knoti_gezaehlt')){
-    const heute=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'});
-    const neu=ls('knoti_tag')!==heute;
-    rpc('knoti_besuch',{seite:SEITE,neu_heute:neu}).then(r=>{
-      if(r.ok){ ss('knoti_gezaehlt','1'); ls('knoti_tag',heute); }
-    }).catch(()=>{});
-  }
-  if(betreiber){
-    rpc('knoti_zaehler_stand',{seite:SEITE}).then(r=>r.ok?r.json():null).then(d=>{
-      const el=document.getElementById('zaehlerTxt'); if(!el||!d) return;
-      el.textContent='Besuche: heute '+d.heute_besuche+' ('+d.heute_besucher+' Browser) · Monat '+d.monat_besuche+' · gesamt '+d.gesamt_besuche;
-      el.title='Nur in deinem Browser sichtbar. Deine eigenen Besuche werden nicht gezählt. Ausschalten: ?zaehler=aus';
-      el.style.display='block'; el.style.color='#00a3a3';
-    }).catch(()=>{});
-  }
-})();
 </script>
 </body>
 </html>
