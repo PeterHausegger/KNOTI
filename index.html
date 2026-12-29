@@ -420,7 +420,7 @@
       
   <div id="bodyControls" style="display:none;">
     <div class="grp">
-      <label>Körper</label>
+      <label>Körper <span class="help-btn" onclick="toggleHelp(this)" style="float:right;">?</span></label>
       <select id="bodySel" style="width:100%;padding:7px;border:1px solid var(--grid);border-radius:2px;font-size:13px;background:var(--paper);">
         <optgroup label="1. Eigene Form">
         <option value="stl">Datei importieren (STL/OBJ)</option>
@@ -468,11 +468,26 @@
         </optgroup>
       </select>
       <div id="bodyInfo" class="bodyInfo"></div>
+      <div class="help-text" data-i18n="help_koerpergruppen">
+        Platonische Körper: alle Kanten, Flächen und Ecken gleich, der einfachste
+        Einstieg. Archimedische Körper: alle Kanten und Ecken gleich, aber zwei
+        Flächenarten. Catalan-Körper: alle Flächen und alle Flächenwinkel gleich,
+        wenige Teilesorten, ein guter Schritt vor den Kuppeln. Deltaeder: nur
+        gleichseitige Dreiecke, also eine Strebenlänge und immer stabil; es gibt
+        genau acht konvexe. Oktett-Fachwerk: eine Strebenlänge, nur Dreiecke,
+        sehr steif.
+      </div>
     </div>
     <div id="geoControls" style="display:none;">
       <div class="grp">
-        <label>Frequenz <input class="numfield" type="number" id="nGeoFreq" min="1" max="6" step="1" value="2"></label>
+        <label>Frequenz <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nGeoFreq" min="1" max="6" step="1" value="2"><span class="help-btn" onclick="toggleHelp(this)">?</span></span></label>
         <input type="range" id="geoFreq" min="1" max="6" value="2" step="1">
+        <div class="help-text" data-i18n="help_geofreq">
+          Geodätisch: jede Kante des Grundkörpers wird in so viele Teile geteilt,
+          wie die Frequenz angibt (2V, 3V ...), und die Punkte werden auf eine Kugel
+          gedrückt. Frequenz 1 ist der Grundkörper selbst. Je höher, desto runder,
+          aber mit mehr Strebenlängen und Knotentypen.
+        </div>
       </div>
       <div class="grp">
         <label>Grundkörper</label>
@@ -484,8 +499,14 @@
     </div>
     <div id="domeControls" style="display:none;">
       <div class="grp">
-        <label>Frequenz <input class="numfield" type="number" id="nDomeFreq" min="1" max="6" step="1" value="2"></label>
+        <label>Frequenz <span style="display:flex;align-items:center;gap:6px;"><input class="numfield" type="number" id="nDomeFreq" min="1" max="6" step="1" value="2"><span class="help-btn" onclick="toggleHelp(this)">?</span></span></label>
         <input type="range" id="domeFreq" min="1" max="6" value="2" step="1">
+        <div class="help-text" data-i18n="help_geofreq">
+          Geodätisch: jede Kante des Grundkörpers wird in so viele Teile geteilt,
+          wie die Frequenz angibt (2V, 3V ...), und die Punkte werden auf eine Kugel
+          gedrückt. Frequenz 1 ist der Grundkörper selbst. Je höher, desto runder,
+          aber mit mehr Strebenlängen und Knotentypen.
+        </div>
       </div>
       <div class="grp">
         <label>Grundkörper</label>
@@ -1851,7 +1872,7 @@ function toggleHelp(btn){
 // Programmversion. Sie steht in der Fusszeile, auf jedem Export und in der
 // Einstellungsdatei - bei einer Rueckmeldung ist damit sofort klar, welche
 // Fassung gemeint ist.
-const KNOTI_VERSION='347';
+const KNOTI_VERSION='348';
 let PX_PER_MM=4;
 let BODY_PX=4;      // eigener Zoom fuer die 3D-Koerperzeichnung
 const state={};
@@ -6760,46 +6781,21 @@ const KOERPER_GRUPPE={
   grid:'gitter', octet:'gitter', stl:'eigen'
 };
 const KOERPER_TEXT={
-  // Gruppen
-  g_plat:['Platonisch: alle Kanten, Flächen und Ecken gleich. Der einfachste Einstieg.',
-          'Platonic: all edges, faces and corners identical. The easiest start.'],
-  g_arch:['Archimedisch: alle Kanten gleich lang und alle Ecken gleich, aber zwei Flächenarten.',
-          'Archimedean: all edges equal and all corners identical, but two kinds of faces.'],
-  g_cat: ['Catalan-Körper: alle Flächen gleich und alle Flächenwinkel gleich. Wenige Teilesorten, guter Schritt vor den Kuppeln.',
-          'Catalan solid: all faces identical and all dihedral angles equal. Few part types, a good step before domes.'],
-  g_delta:['Deltaeder: nur gleichseitige Dreiecke, also eine Strebenlänge und immer stabil. Es gibt genau acht konvexe: Tetraeder, Oktaeder, Ikosaeder und diese fünf.',
-           'Deltahedron: only equilateral triangles, so one rod length and always rigid. There are exactly eight convex ones: tetrahedron, octahedron, icosahedron and these five.'],
-  g_geo: ['Geodätisch: Grundkörper unterteilt und auf eine Kugel gedrückt. Höhere Frequenz = runder, aber mehr Längen und Knotentypen.',
-          'Geodesic: base solid subdivided and pushed onto a sphere. Higher frequency = rounder, but more lengths and node types.'],
-  g_frei:['Frei einstellbar: Seitenzahl, Höhe und Maße selbst wählen.',
-          'Freely adjustable: choose sides, height and size yourself.'],
-  g_gitter:['Gitter: wiederholte Zellen für Türme, Regale und Tragwerke.',
-            'Lattice: repeated cells for towers, shelves and frameworks.'],
-  g_eigen:['Eigene Form aus einer STL- oder OBJ-Datei.',
-           'Your own shape from an STL or OBJ file.'],
-  // Einzelne Koerper
-  tetra:['Kleinster Körper, sehr steif.','Smallest solid, very rigid.'],
-  cube:['Quadrate halten nur mit steifen Knoten ihre Form, sonst Diagonalen einbauen.','Squares only keep their shape with stiff nodes, otherwise add diagonals.'],
-  octa:['Nur Dreiecke, stabil.','Only triangles, rigid.'],
-  ico:['Nur Dreiecke, stabil und fast rund. Grundlage der geodätischen Kugeln.','Only triangles, rigid and almost round. Basis of geodesic spheres.'],
-  dodeca:['Fünfecke halten nur mit steifen Knoten ihre Form.','Pentagons only keep their shape with stiff nodes.'],
-  cubocta:['Dreiecke und Quadrate. Jede Ecke ist so weit von der Mitte entfernt wie von ihren Nachbarn (Fuller: „Vektor-Gleichgewicht“).','Triangles and squares. Every corner is as far from the centre as from its neighbours (Fuller: "vector equilibrium").'],
-  icosidodeca:['Dreiecke und Fünfecke, sehr rund, eine Strebenlänge.','Triangles and pentagons, very round, one rod length.'],
-  triakisTetra:['Tetraeder mit einer flachen Pyramide auf jeder Fläche.','Tetrahedron with a flat pyramid on every face.'],
-  tetrakisHexa:['Würfel mit einer flachen Pyramide auf jeder Fläche. Nur Dreiecke, stabil.','Cube with a flat pyramid on every face. Only triangles, rigid.'],
-  triakisOcta:['Oktaeder mit einer flachen Pyramide auf jeder Fläche. Achterknoten an den Ecken.','Octahedron with a flat pyramid on every face. Eight-arm nodes at the corners.'],
-  pentakisDodeca:['Dodekaeder mit flachen Fünferpyramiden. Fast eine Kugel, guter Einstieg vor der 3V-Kuppel.','Dodecahedron with flat five-sided pyramids. Almost a sphere, a good start before the 3V dome.'],
-  rhombDodeca:['Zwölf gleiche Rauten, eine Strebenlänge. Füllt den Raum lückenlos. Rauten halten nur mit steifen Knoten ihre Form.','Twelve identical rhombi, one rod length. Fills space without gaps. Rhombi only keep their shape with stiff nodes.'],
-  rhombTria:['Dreißig gleiche Rauten im Goldenen Schnitt, eine Strebenlänge. Rauten halten nur mit steifen Knoten ihre Form.','Thirty identical golden rhombi, one rod length. Rhombi only keep their shape with stiff nodes.'],
-  bipyr3:['Zwei Tetraeder aufeinander, sechs Dreiecke.','Two tetrahedra stacked, six triangles.'],
-  bipyr5:['Fünfeckring mit zwei Spitzen, zehn Dreiecke.','Pentagon ring with two tips, ten triangles.'],
-  snubDisph:['Zwölf Dreiecke, eine ungewöhnliche Form ohne Ober- und Unterseite.','Twelve triangles, an unusual shape without top or bottom.'],
-  triaugPrism:['Dreiecksprisma mit drei Pyramiden auf den Seiten, vierzehn Dreiecke.','Triangular prism with three pyramids on its sides, fourteen triangles.'],
-  gyroBipyr4:['Quadratisches Antiprisma mit zwei Spitzen, sechzehn Dreiecke.','Square antiprism with two tips, sixteen triangles.'],
-  geo:['Ganze Kugel. Frequenz 1 ist der Grundkörper selbst.','Full sphere. Frequency 1 is the base solid itself.'],
-  dome:['Kuppel. Halbkugel mit ebenem Rand: bei geraden Frequenzen mit „Ecke oben“, bei ungeraden (3V, 5V) mit „Kante oben“. Der Oktaeder immer mit „Ecke oben“.','Dome. Hemisphere with a flat rim: at even frequencies with "corner on top", at odd ones (3V, 5V) with "edge on top". The octahedron always with "corner on top".'],
-  grid:['Würfelzellen: einfach, aber ohne Diagonalen nicht steif.','Cube cells: simple, but not rigid without diagonals.'],
-  octet:['Tetraeder und Oktaeder abwechselnd: eine Strebenlänge, nur Dreiecke, sehr steif (Bell, Fuller). Felder x/y, Lagen z.','Alternating tetrahedra and octahedra: one rod length, only triangles, very rigid (Bell, Fuller). Cells x/y, layers z.'],
+  // Ein kurzer Satz je Koerper (seit v348 gekuerzt; Gruppen stehen im ? bei "Koerper").
+  cubocta:['Dreiecke und Quadrate.','Triangles and squares.'],
+  icosidodeca:['Dreiecke und Fünfecke.','Triangles and pentagons.'],
+  triakisTetra:['Tetraeder mit flacher Pyramide auf jeder Fläche.','Tetrahedron with a flat pyramid on every face.'],
+  tetrakisHexa:['Würfel mit flacher Pyramide auf jeder Fläche.','Cube with a flat pyramid on every face.'],
+  triakisOcta:['Oktaeder mit flacher Pyramide auf jeder Fläche.','Octahedron with a flat pyramid on every face.'],
+  pentakisDodeca:['Dodekaeder mit flachen Fünferpyramiden, fast eine Kugel.','Dodecahedron with flat five-sided pyramids, almost a sphere.'],
+  rhombDodeca:['Zwölf gleiche Rauten.','Twelve identical rhombi.'],
+  rhombTria:['Dreißig gleiche Rauten.','Thirty identical rhombi.'],
+  bipyr3:['Zwei Tetraeder aufeinander.','Two tetrahedra stacked.'],
+  bipyr5:['Fünfeckring mit zwei Spitzen.','Pentagon ring with two tips.'],
+  snubDisph:['Zwölf Dreiecke ohne Ober- und Unterseite.','Twelve triangles without top or bottom.'],
+  triaugPrism:['Dreiecksprisma mit drei Pyramiden.','Triangular prism with three pyramids.'],
+  gyroBipyr4:['Quadrat-Antiprisma mit zwei Spitzen.','Square antiprism with two tips.'],
+  octet:['Tetraeder und Oktaeder abwechselnd.','Alternating tetrahedra and octahedra.'],
 };
 function fmtMM(x){ return (Math.round(x*10)/10).toFixed(1); }
 function koerperKantenLaengen(body){
@@ -6823,22 +6819,17 @@ function koerperNurDreiecke(key, body){
 function koerperInfoZeigen(key, body){
   const el=$('bodyInfo'); if(!el) return;
   const EN=(typeof curLang!=='undefined'&&curLang==='en'); const L=EN?1:0;
-  const g=KOERPER_GRUPPE[key]||'eigen';
-  const t=x=>(KOERPER_TEXT[x]||['',''])[L];
+  const satz=(KOERPER_TEXT[key]||['',''])[L];
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const kl=koerperKantenLaengen(body);
   const typen=new Set(body.labels).size;
-  const dr=koerperNurDreiecke(key, body);
   const f=[];
   f.push(`<span>${body.verts.length} ${EN?'nodes':'Knoten'}</span>`);
   f.push(`<span>${body.edges.length} ${EN?'rods':'Streben'}</span>`);
   f.push(`<span class="${kl.length===1?'gut':''}">${kl.length===1?(EN?'1 rod length':'1 Strebenlänge'):(kl.length+' '+(EN?'rod lengths':'Strebenlängen'))}</span>`);
   f.push(`<span class="${typen===1?'gut':''}">${typen===1?(EN?'1 node type':'1 Knotentyp'):(typen+' '+(EN?'node types':'Knotentypen'))}</span>`);
-  if(dr===true)  f.push(`<span class="gut">${EN?'only triangles: rigid':'nur Dreiecke: stabil'}</span>`);
-  if(dr===false) f.push(`<span class="acht">${EN?'not only triangles: needs stiff nodes':'nicht nur Dreiecke: steife Knoten nötig'}</span>`);
-  const gt=t('g_'+g), dp=gt.indexOf(': ');
-  const kopf = dp>0 ? `<b>${esc(gt.slice(0,dp))}:</b> ${esc(gt.slice(dp+2))}` : esc(gt);
-  el.innerHTML=`${kopf}${t(key)?' '+esc(t(key)):''}<div class="bi-fakten">${f.join('')}</div>`;
+  if(koerperNurDreiecke(key, body)===true) f.push(`<span class="gut">${EN?'only triangles':'nur Dreiecke'}</span>`);
+  el.innerHTML=`${satz?esc(satz):''}<div class="bi-fakten">${f.join('')}</div>`;
 }
 function renderBody(){
   window.__taillenR=Infinity;   // engste Taillenstelle je Neuzeichnung sammeln
@@ -12819,6 +12810,8 @@ const I18N = {
   'Lochform ':'Hole shape ','rund':'round','Langloch':'Slot','Langlochlänge ':'Slot length ','Lochspalten ':'Hole columns ','Spaltenabstand ':'Column spacing ',
   help_lochform:'Slot: the hole is stretched along the arm or rod. The rod can then be shifted a little during assembly, and tolerances even out. The length is the total length of the slot; it is never smaller than the hole diameter.',
   help_lochspalten:'Several rows of holes side by side, across the arm, for example for Duplo or wide rods. Nodes and rods get the same hole pattern. The column spacing follows the arm width automatically (with a building-system preset its grid) until you set it yourself.',
+  help_koerpergruppen:'Platonic solids: all edges, faces and corners identical, the easiest start. Archimedean solids: all edges and corners identical, but two kinds of faces. Catalan solids: all faces and all dihedral angles identical, few part types, a good step before domes. Deltahedra: only equilateral triangles, so one rod length and always rigid; there are exactly eight convex ones. Octet truss: one rod length, only triangles, very rigid.',
+  help_geofreq:'Geodesic: every edge of the base solid is divided into as many parts as the frequency says (2V, 3V ...), and the points are pushed onto a sphere. Frequency 1 is the base solid itself. The higher, the rounder, but with more rod lengths and node types.',
   hint_domelage:'At even frequencies there is a node in the middle of every edge, so no edge can lie on top. "Edge on top" only exists at 1V, 3V and 5V. At even frequencies "corner on top" is already a hemisphere.',
   help_domelage:'How the sphere is turned before cutting. Corner on top (as before): the rim follows the existing rods. With the icosahedron this gives a hemisphere at even frequencies, a slightly lower dome at odd ones (3V, 5V). Edge on top (odd frequencies only): the cut lies exactly at the equator, so a hemisphere. Rods crossing the cut end at the ground as short foot rods. With corner on top the octahedron has a flat equator at every frequency without shortened rods.',
   'Höhe ':'Height ','Felder X ':'Cells X ','Felder Y ':'Cells Y ','Felder Z ':'Cells Z ',
